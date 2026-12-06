@@ -1,0 +1,42 @@
+dataset: sales_transactions
+as_of: "2026-12-01"
+primary_key: [transaction_id]
+columns:
+  transaction_id: {type: identifier, pattern: "^TXN-\\d{7}$", criticality: high}
+  order_date: {type: date, no_future: true, min_date: "2020-01-01"}
+  ship_date: {type: date}
+  customer_id:
+    type: identifier
+    required: true
+    criticality: high
+    reference: {dataset: customer_master, column: customer_id}
+  product_id:
+    type: identifier
+    required: true
+    criticality: high
+    reference: {dataset: product_master, column: product_id}
+  quantity: {type: integer, min: 1, max: 1000}
+  unit_price: {type: float, min: 0}
+  discount_pct: {type: float, min: 0, max: 100}
+  total_amount: {type: float}
+  payment_method: {type: categorical, allowed_values: [Credit Card, Debit Card, PayPal, Bank Transfer, Cash]}
+  channel: {type: categorical, allowed_values: [Online, Retail, Phone]}
+  region: {type: categorical, allowed_values: [North, South, East, West, Central]}
+  sales_rep_email: {type: email}
+row_rules:
+  - name: ship_after_order
+    expression: "ship_date >= order_date"
+    description: "Orders cannot ship before they are placed."
+    criticality: high
+  - name: total_matches_lines
+    expression: "abs(total_amount - quantity * unit_price * (1 - discount_pct / 100)) <= 0.05"
+    description: "Total must equal quantity × unit price × (1 − discount), within 5 cents."
+    criticality: high
+accuracy_rules:
+  - name: price_matches_master
+    column: unit_price
+    key: product_id
+    reference_dataset: product_master
+    reference_key: product_id
+    reference_column: list_price
+    tolerance: 0.01

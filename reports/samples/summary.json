@@ -1,0 +1,46 @@
+[
+ {
+  "dataset": "customers",
+  "rows": 5100,
+  "score": 97.97,
+  "band": "Fair",
+  "issues": 29,
+  "clean_record_rate": 59.1,
+  "rows_after_cleaning": 5000,
+  "score_after_cleaning": 98.66,
+  "band_after_cleaning": "Fair",
+  "clean_record_rate_after": 75.0,
+  "cells_changed": 6114,
+  "rows_flagged": 725
+ },
+ {
+  "dataset": "sales_transactions",
+  "rows": 20300,
+  "score": 99.21,
+  "band": "Fair",
+  "issues": 20,
+  "clean_record_rate": 80.18,
+  "rows_after_cleaning": 20000,
+  "score_after_cleaning": 99.52,
+  "band_after_cleaning": "Fair",
+  "clean_record_rate_after": 87.74,
+  "cells_changed": 1566,
+  "rows_flagged": 1571
+ },
+ {
+  "dataset": "employees",
+  "rows": 1212,
+  "score": 99.49,
+  "band": "Excellent",
+  "issues": 13,
+  "clean_record_rate": 84.98
+ },
+ {
+  "dataset": "product_inventory",
+  "rows": 500,
+  "score": 98.78,
+  "band": "Fair",
+  "issues": 11,
+  "clean_record_rate": 78.8
+ }
+]

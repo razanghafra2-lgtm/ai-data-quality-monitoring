@@ -1,0 +1,32 @@
+dataset: employees
+as_of: "2026-12-01"
+primary_key: [employee_id]
+columns:
+  employee_id: {type: identifier, pattern: "^E\\d{5}$", criticality: high}
+  email: {type: email, unique: true, unique_case_insensitive: true}
+  phone: {type: phone}
+  department:
+    type: categorical
+    allowed_values: [Engineering, Sales, Marketing, Finance, HR, Operations]
+  salary: {type: float, min: 0, criticality: high}
+  hire_date: {type: date, no_future: true, min_date: "1990-01-01"}
+  termination_date: {type: date, optional: true, no_future: true}
+  status: {type: categorical, allowed_values: [Active, Terminated]}
+  manager_id:
+    type: identifier
+    optional: true
+    reference: {dataset: __self__, column: employee_id}
+  birth_date: {type: date, no_future: true, min_date: "1940-01-01"}
+  national_id: {type: identifier, unique: true, pattern: "^\\d{10}$", criticality: high}
+row_rules:
+  - name: termination_after_hire
+    expression: "termination_date >= hire_date"
+    description: "An employee cannot leave before joining."
+    criticality: high
+  - name: terminated_has_date
+    expression: "notnull(termination_date) == (status == 'Terminated')"
+    description: "Terminated employees need a termination date; active employees must not have one."
+  - name: adult_at_hire
+    expression: "days_between(birth_date, hire_date) >= 6575"
+    description: "Employees must be at least 18 at hire (18 × 365.25 days)."
+    criticality: high

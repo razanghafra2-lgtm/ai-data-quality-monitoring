@@ -1,0 +1,162 @@
+============================= test session starts ==============================
+collecting ... collected 112 items
+
+tests/test_assistant.py::test_context_contains_no_raw_emails PASSED      [  0%]
+tests/test_assistant.py::test_fallback_answers_are_grounded[Why is my score low?] PASSED [  1%]
+tests/test_assistant.py::test_fallback_answers_are_grounded[What should I fix first?] PASSED [  2%]
+tests/test_assistant.py::test_fallback_answers_are_grounded[Summarise for management] PASSED [  3%]
+tests/test_assistant.py::test_fallback_answers_are_grounded[Explain the anomalies] PASSED [  4%]
+tests/test_assistant.py::test_fallback_answers_are_grounded[Tell me about annual_income] PASSED [  5%]
+tests/test_assistant.py::test_fallback_answers_are_grounded[\u0644\u0645\u0627\u0630\u0627 \u0627\u0644\u062f\u0631\u062c\u0629 \u0645\u0646\u062e\u0641\u0636\u0629\u061f] PASSED [  6%]
+tests/test_assistant.py::test_verify_grounding_flags_invented_numbers PASSED [  7%]
+tests/test_assistant.py::test_offline_mode_when_no_key PASSED            [  8%]
+tests/test_assistant.py::test_llm_path_sends_grounded_context_and_verifies PASSED [  8%]
+tests/test_assistant.py::test_llm_refusal_falls_back PASSED              [  9%]
+tests/test_assistant.py::test_llm_error_falls_back PASSED                [ 10%]
+tests/test_assistant.py::test_log_redaction PASSED                       [ 11%]
+tests/test_checks_detection.py::test_configured_detection_matches_ground_truth[customers-0.99-1.0] PASSED [ 12%]
+tests/test_checks_detection.py::test_configured_detection_matches_ground_truth[sales_transactions-0.99-1.0] PASSED [ 13%]
+tests/test_checks_detection.py::test_configured_detection_matches_ground_truth[employees-0.99-1.0] PASSED [ 14%]
+tests/test_checks_detection.py::test_configured_detection_matches_ground_truth[product_inventory-0.99-0.99] PASSED [ 15%]
+tests/test_checks_detection.py::test_every_customer_defect_type_is_found PASSED [ 16%]
+tests/test_checks_detection.py::test_auto_mode_has_no_false_alarms_on_labelled_types PASSED [ 16%]
+tests/test_checks_detection.py::test_small_frame_checks PASSED           [ 17%]
+tests/test_checks_detection.py::test_cross_column_row_rule PASSED        [ 18%]
+tests/test_checks_detection.py::test_reference_data_drives_accuracy PASSED [ 19%]
+tests/test_checks_detection.py::test_accuracy_not_assessed_without_reference PASSED [ 20%]
+tests/test_checks_detection.py::test_engine_survives_hostile_input PASSED [ 21%]
+tests/test_checks_detection.py::test_pii_is_masked_in_examples PASSED    [ 22%]
+tests/test_checks_detection.py::test_rules_file_typos_are_rejected PASSED [ 23%]
+tests/test_checks_detection.py::test_unsafe_rule_rejected_at_load_time PASSED [ 24%]
+tests/test_checks_detection.py::test_shipped_rule_files_roundtrip PASSED [ 25%]
+tests/test_cleaning.py::test_original_is_never_modified PASSED           [ 25%]
+tests/test_cleaning.py::test_cleaning_improves_score_and_removes_exact_duplicates PASSED [ 26%]
+tests/test_cleaning.py::test_risky_ops_disabled_by_default PASSED        [ 27%]
+tests/test_cleaning.py::test_impute_and_flags_are_traceable PASSED       [ 28%]
+tests/test_cleaning.py::test_quarantine_blanks_value_and_flags_row PASSED [ 29%]
+tests/test_cleaning.py::test_exported_cleaned_csv_roundtrips_to_same_score PASSED [ 30%]
+tests/test_profiling_expressions.py::test_semantic_type_inference PASSED [ 31%]
+tests/test_profiling_expressions.py::test_disguised_missing_tokens PASSED [ 32%]
+tests/test_profiling_expressions.py::test_dayfirst_resolved_from_unambiguous_values PASSED [ 33%]
+tests/test_profiling_expressions.py::test_expression_evaluates_rowwise PASSED [ 33%]
+tests/test_profiling_expressions.py::test_unsafe_expressions_rejected[__import__('os').system('ls')] PASSED [ 34%]
+tests/test_profiling_expressions.py::test_unsafe_expressions_rejected[a.__class__] PASSED [ 35%]
+tests/test_profiling_expressions.py::test_unsafe_expressions_rejected[open('x')] PASSED [ 36%]
+tests/test_profiling_expressions.py::test_unsafe_expressions_rejected[[x for x in a]] PASSED [ 37%]
+tests/test_profiling_expressions.py::test_unsafe_expressions_rejected[lambda: 1] PASSED [ 38%]
+tests/test_profiling_expressions.py::test_unsafe_expressions_rejected[a; b] PASSED [ 39%]
+tests/test_profiling_expressions.py::test_unsafe_expressions_rejected[exec('1')] PASSED [ 40%]
+tests/test_reports_ui.py::test_pdf_report PASSED                         [ 41%]
+tests/test_reports_ui.py::test_excel_report_sheets PASSED                [ 41%]
+tests/test_reports_ui.py::test_excel_report_neutralises_formulas PASSED  [ 42%]
+tests/test_reports_ui.py::test_streamlit_app_smoke PASSED                [ 43%]
+tests/test_scoring.py::test_pass_rate_and_weighted_mean_by_hand PASSED   [ 44%]
+tests/test_scoring.py::test_unassessed_dimensions_are_renormalised PASSED [ 45%]
+tests/test_scoring.py::test_failures_in_same_unit_are_not_double_counted PASSED [ 46%]
+tests/test_scoring.py::test_bands[100-Excellent] PASSED                  [ 47%]
+tests/test_scoring.py::test_bands[99.0-Excellent] PASSED                 [ 48%]
+tests/test_scoring.py::test_bands[98.99-Good] PASSED                     [ 49%]
+tests/test_scoring.py::test_bands[95-Good] PASSED                        [ 50%]
+tests/test_scoring.py::test_bands[94.9-Fair] PASSED                      [ 50%]
+tests/test_scoring.py::test_bands[90-Fair] PASSED                        [ 51%]
+tests/test_scoring.py::test_bands[89.99-Poor] PASSED                     [ 52%]
+tests/test_scoring.py::test_bands[None-Not assessed] PASSED              [ 53%]
+tests/test_scoring.py::test_critical_gate_caps_band PASSED               [ 54%]
+tests/test_scoring.py::test_no_data_gives_no_score PASSED                [ 55%]
+tests/test_scoring.py::test_severity_scales_with_prevalence_and_confirmation PASSED [ 56%]
+tests/test_scoring.py::test_sample_score_is_reproducible PASSED          [ 57%]
+tests/test_scoring.py::test_assessment_is_deterministic_across_processes PASSED [ 58%]
+tests/test_security_ingestion.py::test_rejects_disallowed_extensions[data.exe] PASSED [ 58%]
+tests/test_security_ingestion.py::test_rejects_disallowed_extensions[data.csv.exe] PASSED [ 59%]
+tests/test_security_ingestion.py::test_rejects_disallowed_extensions[report.pdf] PASSED [ 60%]
+tests/test_security_ingestion.py::test_rejects_disallowed_extensions[noext] PASSED [ 61%]
+tests/test_security_ingestion.py::test_rejects_disallowed_extensions[data.xls] PASSED [ 62%]
+tests/test_security_ingestion.py::test_rejects_empty_file PASSED         [ 63%]
+tests/test_security_ingestion.py::test_rejects_oversize PASSED           [ 64%]
+tests/test_security_ingestion.py::test_rejects_binary_csv PASSED         [ 65%]
+tests/test_security_ingestion.py::test_rejects_fake_xlsx PASSED          [ 66%]
+tests/test_security_ingestion.py::test_rejects_zip_without_workbook_structure PASSED [ 66%]
+tests/test_security_ingestion.py::test_rejects_zip_bomb PASSED           [ 67%]
+tests/test_security_ingestion.py::test_safe_filename[../../etc/passwd-passwd] PASSED [ 68%]
+tests/test_security_ingestion.py::test_safe_filename[C:\\Users\\me\\data.csv-data.csv] PASSED [ 69%]
+tests/test_security_ingestion.py::test_safe_filename[.hidden.csv-hidden.csv] PASSED [ 70%]
+tests/test_security_ingestion.py::test_safe_filename[my file (1).csv-my_file_1_.csv] PASSED [ 71%]
+tests/test_security_ingestion.py::test_safe_filename[-dataset] PASSED    [ 72%]
+tests/test_security_ingestion.py::test_formula_neutralisation_keeps_numbers PASSED [ 73%]
+tests/test_security_ingestion.py::test_csv_loaded_as_raw_text_preserves_defects PASSED [ 74%]
+tests/test_security_ingestion.py::test_semicolon_delimiter_and_cp1256_encoding PASSED [ 75%]
+tests/test_security_ingestion.py::test_utf8_bom_header_is_clean PASSED   [ 75%]
+tests/test_security_ingestion.py::test_excel_roundtrip PASSED            [ 76%]
+tests/test_security_ingestion.py::test_corrupted_xlsx_is_rejected_cleanly PASSED [ 77%]
+tests/test_storage_monitoring.py::test_workspace_isolation_and_dedupe PASSED [ 78%]
+tests/test_storage_monitoring.py::test_issue_trend_sql_aggregation PASSED [ 79%]
+tests/test_storage_monitoring.py::test_psi_basics PASSED                 [ 80%]
+tests/test_storage_monitoring.py::test_numeric_psi_stable_vs_shifted PASSED [ 81%]
+tests/test_storage_monitoring.py::test_drift_detected_end_to_end PASSED  [ 82%]
+tests/test_storage_monitoring.py::test_isolation_forest_threshold_equals_predict PASSED [ 83%]
+tests/test_storage_monitoring.py::test_ml_anomalies_found_on_sales PASSED [ 83%]
+tests/test_synthetic.py::test_generator_is_deterministic PASSED          [ 84%]
+tests/test_synthetic.py::test_labels_reference_existing_rows PASSED      [ 85%]
+tests/test_synthetic.py::test_clean_data_scores_100_with_no_findings PASSED [ 86%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_sources] PASSED [ 87%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_dashboard] PASSED [ 88%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_profile] PASSED [ 89%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_issues] PASSED [ 90%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_rules] PASSED [ 91%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_cleaning] PASSED [ 91%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_assistant] PASSED [ 92%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_reports] PASSED [ 93%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_history] PASSED [ 94%]
+tests/test_ui_pages.py::test_page_renders_without_exception[page_methodology] PASSED [ 95%]
+tests/test_ui_pages.py::test_page_renders_in_arabic[page_dashboard] PASSED [ 96%]
+tests/test_ui_pages.py::test_page_renders_in_arabic[page_issues] PASSED  [ 97%]
+tests/test_ui_pages.py::test_cleaning_apply_flow PASSED                  [ 98%]
+tests/test_ui_pages.py::test_assistant_offline_question PASSED           [ 99%]
+tests/test_ui_pages.py::test_rules_page_rejects_typo_without_crashing PASSED [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                      Stmts   Miss  Cover
+-------------------------------------------------------------
+datapulse/__init__.py                         0      0   100%
+datapulse/anomaly.py                         96      6    94%
+datapulse/assistant.py                      226     46    80%
+datapulse/catalog.py                         31      0   100%
+datapulse/checks/__init__.py                  0      0   100%
+datapulse/checks/accuracy_timeliness.py      43      8    81%
+datapulse/checks/base.py                    114      7    94%
+datapulse/checks/completeness.py             33      1    97%
+datapulse/checks/consistency.py              97      7    93%
+datapulse/checks/uniqueness.py               52      5    90%
+datapulse/checks/validity.py                122      3    98%
+datapulse/cleaning.py                       204     19    91%
+datapulse/config.py                          37      2    95%
+datapulse/engine.py                          98      6    94%
+datapulse/expressions.py                     85     17    80%
+datapulse/ingestion.py                       96     19    80%
+datapulse/logging_setup.py                   34      2    94%
+datapulse/monitoring.py                      45      4    91%
+datapulse/profiling.py                      201      7    97%
+datapulse/recommendations.py                 39      0   100%
+datapulse/reporting/__init__.py               0      0   100%
+datapulse/reporting/common.py                17      0   100%
+datapulse/reporting/excel_report.py          92      5    95%
+datapulse/reporting/pdf_report.py           114      2    98%
+datapulse/rules.py                          195      9    95%
+datapulse/scoring.py                         67      3    96%
+datapulse/security.py                        62      0   100%
+datapulse/storage/__init__.py                 0      0   100%
+datapulse/storage/models.py                  90      0   100%
+datapulse/storage/repository.py             107      5    95%
+datapulse/synthetic.py                      313     82    74%
+datapulse/ui/__init__.py                      0      0   100%
+datapulse/ui/components.py                   47      7    85%
+datapulse/ui/i18n.py                         16      0   100%
+datapulse/ui/pages_act.py                   277     46    83%
+datapulse/ui/pages_analyze.py               267     64    76%
+datapulse/ui/state.py                        63      6    90%
+datapulse/ui/theme.py                        13      0   100%
+-------------------------------------------------------------
+TOTAL                                      3393    388    89%
+============================= 112 passed in 46.69s =============================

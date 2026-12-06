@@ -1,0 +1,29 @@
+[server]
+maxUploadSize = 200          # MB, matches DATAPULSE_MAX_UPLOAD_MB
+enableXsrfProtection = true
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false     # never leak stack traces to end users
+
+[theme]
+base = "light"
+primaryColor = "#1b64be"
+backgroundColor = "#f6f8fb"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#191919"
+font = "Inter, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Helvetica Neue', Arial, sans-serif"
+baseRadius = "10px"
+borderColor = "#e3e8ef"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#0f2742"
+secondaryBackgroundColor = "#173a61"
+textColor = "#e8eef6"
+primaryColor = "#7fb2f0"
+borderColor = "#24496f"

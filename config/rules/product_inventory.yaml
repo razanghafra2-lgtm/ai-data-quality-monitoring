@@ -1,0 +1,22 @@
+dataset: product_inventory
+as_of: "2026-12-01"
+primary_key: [product_id]
+columns:
+  product_id: {type: identifier, pattern: "^PRD-\\d{4}$", criticality: high}
+  sku: {type: identifier, pattern: "^SKU-[A-Z]{3}-\\d{4}$"}
+  category:
+    type: categorical
+    allowed_values: [Electronics, Home & Kitchen, Sports, Books, Clothing, Beauty]
+  unit_cost: {type: float, min: 0}
+  list_price: {type: float, min: 0}
+  stock_qty: {type: integer, min: 0}
+  reorder_level: {type: integer, min: 0}
+  last_restock_date: {type: date, no_future: true}
+row_rules:
+  - name: cost_below_price
+    expression: "unit_cost < list_price"
+    description: "Products must not be sold below cost."
+freshness:
+  - column: last_restock_date
+    max_age_days: 365
+    as_of: "2026-12-01"

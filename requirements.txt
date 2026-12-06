@@ -1,0 +1,13 @@
+# Runtime (versions tested in docs/results/test_report.txt)
+pandas>=2.2,<4
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+streamlit>=1.50,<2
+plotly>=5.20,<8
+SQLAlchemy>=2.0,<3
+openpyxl>=3.1,<4
+XlsxWriter>=3.1,<4
+reportlab>=4.0,<6
+PyYAML>=6.0,<7
+anthropic>=2.0,<3
+python-dotenv>=1.0,<2

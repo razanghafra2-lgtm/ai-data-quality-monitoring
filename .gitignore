@@ -1,0 +1,21 @@
+# secrets & local state
+.env
+storage/
+*.db
+*.db-wal
+*.db-shm
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+# node (screenshot tooling)
+node_modules/
+package-lock.json
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

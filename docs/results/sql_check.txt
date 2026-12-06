@@ -1,0 +1,87 @@
+## Q1. Latest score per dataset, with change versus the previous assessment (window functions)
+
+      dataset_name  overall_score      band  n_critical  change_vs_previous
+         customers          97.97      Fair           1                0.48
+ product_inventory          98.78      Fair           1                0.30
+sales_transactions          99.21      Fair           1                0.19
+         employees          99.49 Excellent           0                0.13
+
+## Q2. Which checks cause the most affected rows across the latest assessments? (Pareto of root causes)
+
+                check    dimension  findings  affected_rows  critical_or_high
+       missing_values completeness         8           1566                 0
+    category_variants  consistency         5           1166                 0
+    mixed_date_format  consistency         2            716                 0
+       rule_violation  consistency         8            714                 3
+       duplicate_rows   uniqueness         3            412                 2
+   reference_mismatch     accuracy         1            405                 1
+referential_integrity  consistency         3            379                 3
+         out_of_range     validity         7            334                 0
+         stale_record   timeliness         2            285                 0
+        duplicate_key   uniqueness         5            209                 5
+
+## Q3. Severity mix per dataset in the latest assessment (conditional aggregation / pivot)
+
+      dataset_name  critical  high  medium  low
+sales_transactions         1     6       6    7
+         customers         1     2      15   12
+ product_inventory         1     0       5    5
+         employees         0     3       6    4
+
+## Q4. Columns that are problematic in every assessment of a dataset (persistent defects)
+
+      dataset_name            column_name  assessments_with_issue  total_assessments
+         customers         adult_customer                       4                  4
+         customers          annual_income                       4                  4
+         customers                   city                       4                  4
+         customers                country                       4                  4
+         customers            customer_id                       4                  4
+         customers          date_of_birth                       4                  4
+         customers                  email                       4                  4
+         customers             first_name                       4                  4
+         customers              last_name                       4                  4
+         customers           last_updated                       4                  4
+         customers           loyalty_tier                       4                  4
+         customers                  phone                       4                  4
+         customers            signup_date                       4                  4
+         customers   updated_after_signup                       4                  4
+         employees          adult_at_hire                       4                  4
+         employees             department                       4                  4
+         employees                  email                       4                  4
+         employees             manager_id                       4                  4
+         employees            national_id                       4                  4
+         employees                 salary                       4                  4
+         employees    terminated_has_date                       4                  4
+         employees termination_after_hire                       4                  4
+ product_inventory               category                       4                  4
+ product_inventory       cost_below_price                       4                  4
+ product_inventory      last_restock_date                       4                  4
+ product_inventory             product_id                       4                  4
+ product_inventory                    sku                       4                  4
+ product_inventory              stock_qty                       4                  4
+ product_inventory               supplier                       4                  4
+sales_transactions            customer_id                       4                  4
+sales_transactions           discount_pct                       4                  4
+sales_transactions             order_date                       4                  4
+sales_transactions         payment_method                       4                  4
+sales_transactions             product_id                       4                  4
+sales_transactions               quantity                       4                  4
+sales_transactions                 region                       4                  4
+sales_transactions       ship_after_order                       4                  4
+sales_transactions    total_matches_lines                       4                  4
+sales_transactions         transaction_id                       4                  4
+sales_transactions             unit_price                       4                  4
+
+## Q5. Monthly quality trend across the whole portfolio (row-weighted average score)
+
+  month  assessments  row_weighted_score  critical_findings
+2026-09            4               98.00                  5
+2026-10            4               98.39                  5
+2026-11            4               98.74                  3
+2026-12            4               98.98                  3
+
+## Q6. Effect of cleaning runs (before/after score and data loss)
+
+ id       dataset_name  rows_before  rows_after  pct_rows_removed  cells_changed  score_before  score_after  score_gain
+  2 sales_transactions        20300       20000              1.48           1566         99.21        99.52        0.31
+  1          customers         5100        5000              1.96           6114         97.97        98.66        0.69

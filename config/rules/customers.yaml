@@ -1,0 +1,28 @@
+# Business rules for the customer master. Auto-detected rules still apply;
+# anything declared here overrides them. See docs/RULES_REFERENCE.md.
+dataset: customers
+as_of: "2026-12-01"
+primary_key: [customer_id]
+columns:
+  customer_id: {type: identifier, required: true, unique: true, pattern: "^CUST-\\d{6}$", criticality: high}
+  email: {type: email, unique: true, unique_case_insensitive: true, criticality: high}
+  phone: {type: phone}
+  country:
+    reference: {dataset: countries, column: country_name}
+    reference_kind: domain
+  signup_date: {type: date, no_future: true, min_date: "2000-01-01", dayfirst: true}
+  date_of_birth: {type: date, no_future: true, min_date: "1900-01-01"}
+  loyalty_tier: {type: categorical, allowed_values: [Bronze, Silver, Gold, Platinum]}
+  annual_income: {type: float, min: 0, criticality: low}
+  last_updated: {type: date, no_future: true}
+row_rules:
+  - name: updated_after_signup
+    expression: "last_updated >= signup_date"
+    description: "A record cannot be updated before the customer signed up."
+  - name: adult_customer
+    expression: "days_between(date_of_birth, signup_date) >= 5844"
+    description: "Customers must be at least 16 years old at sign-up (16 × 365.25 days)."
+freshness:
+  - column: last_updated
+    max_age_days: 730
+    as_of: "2026-12-01"
