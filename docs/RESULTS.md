@@ -68,6 +68,12 @@ Other timings: PDF + Excel report about 0.1 s each; demo seeding (16 assessments
 
 An Excel export of 112,260 municipal service reports (July–September 2026; report type, neighbourhood, processing hours, peak-time window, date, repeat flag; no personal data), assessed in automatic mode without business rules.
 
+**Source (public open data):** Riyadh Municipality (أمانة منطقة الرياض), *Predictive alerts movement for the Third quarter of 2026* (حركة البلاغات التنبؤية الربع الثالث من العام 2026م), Saudi Open Data Portal, dataset `fc801b78-2d35-496a-a334-bdcbd2ef3f12`, resource `Reports.xlsx` (v1, published 2026-10-19). <https://open.data.gov.sa>
+
+**Metadata checks (by hand, against the portal's API record):**
+- The catalogue's `timePeriod` is `2026-10-01 – 2026-10-31`, but every report date in the file falls between 2026-07-01 and 2026-09-30, which matches the title ("third quarter"). The metadata period is inconsistent with the data.
+- The catalogue lists a column `الموقع`, while the file's column is `اسم الموقع`. All column names in the file end with a trailing space.
+
 | | Before fixes | After fixes |
 |---|---|---|
 | Header detected | No: the title row "مجموعة حركة البلاغات التنبؤية" was read as the header | Yes: title row skipped automatically |
