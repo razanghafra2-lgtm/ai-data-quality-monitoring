@@ -25,6 +25,7 @@ All numbers below come from scripts in this repository. Re-run them to reproduce
 | Same, auto mode (no rules or reference data) | precision **1.000** on every dataset, recall **0.46–0.80** | same |
 | Automated tests | **117 passed**, 89 % line coverage | `pytest` → `docs/results/test_report.txt` |
 | Scale (13 columns, rules + reference data + Isolation Forest) | 1,000,000 rows (124 MB CSV) in **44.6 s**, peak RSS 1.75 GB, 4 vCPU | `scripts/benchmark.py` → `docs/results/benchmark.md` |
+| Real public file: Riyadh Municipality service reports, Saudi Open Data Portal (112,260 rows, Arabic) | assessed in 1.7 s; exposed 3 defects the synthetic data could not (title-row headers, Arabic labels collapsed by an ASCII-only regex engine, unshaped Arabic in PDFs), all fixed with regression tests; score 91.88 → 99.05 once the platform was corrected | `docs/RESULTS.md` §6 |
 | Cleaning (customers sample) | score 97.97 → 98.66; records with no confirmed issue 59.1 % → 75.0 %; 100 exact duplicates removed | `scripts/build_sample_reports.py` → `reports/samples/summary.json` |
 
 See [docs/RESULTS.md](docs/RESULTS.md) for the full numbers and what they do *not* show.
@@ -97,7 +98,7 @@ tests/                      pytest suite
 | [SCORING_METHODOLOGY.md](docs/SCORING_METHODOLOGY.md) | formulas, worked example, bands, gate, severity model |
 | [RULES_REFERENCE.md](docs/RULES_REFERENCE.md) | YAML rule syntax and expression language |
 | [DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) | sample datasets, injected defects, database tables |
-| [PHASE_LOG.md](docs/PHASE_LOG.md) | roadmap and the 10 delivery phases: what was built, tested, learned |
+| [PHASE_LOG.md](docs/PHASE_LOG.md) | roadmap and the 11 delivery phases: what was built, tested, learned |
 | [TESTING.md](docs/TESTING.md) · [SECURITY.md](docs/SECURITY.md) | test strategy · threat model and controls |
 | [RESULTS.md](docs/RESULTS.md) | measured outcomes and limitations |
 | [BUSINESS_CASE.md](docs/BUSINESS_CASE.md) | executive summary and business case |

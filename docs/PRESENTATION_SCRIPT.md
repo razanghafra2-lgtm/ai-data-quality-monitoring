@@ -44,7 +44,7 @@ Measuring also found real bugs. The cleaned export was corrupting phone numbers.
 
 **[4:20 – 5:00] Limitations and next steps** — *closing slide*
 
-"Honest limitations: the data is synthetic, and I designed both the defects and the checks, so these numbers are an upper bound. The live AI path has only been tested with a mock. Reports are English-only.
+"Honest limitations: the detection numbers come from synthetic data where I designed both the defects and the checks, so they are an upper bound. I have run it on one real public file, 112,000 Arabic municipal reports, and that run found three bugs in my own platform, now fixed. That is exactly why more real data comes next. The live AI path has only been tested with a mock. Reports are English-only.
 
 Next: a six-week pilot on two real extracts with their data owners, measuring precision on labelled flags and hours saved. Then connectors and scheduled monitoring.
 
