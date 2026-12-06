@@ -14,11 +14,11 @@ The platform was built in ten phases. Each phase ended with execution, not just 
 | 8 | **AI assistant** | Grounded context (PII masked), Claude call with caching and fallback, refusal handling, number verifier, offline EN/AR assistant | Mocked-client tests for success, refusal and connection error; grounding tests | The verifier flagged a legitimate derived number (points lost) → `points_lost` added to the context. My own test picked a number the verifier legitimately matched within tolerance → test fixed, tolerance documented |
 | 9 | **UI, reports, persistence** | 10 pages, EN/AR, filters, PDF/Excel, history, SQLAlchemy store, workspaces | AppTest renders every page and runs the cleaning, assistant and rule-error flows; Playwright screenshots; SQL queries executed on the demo DB | Rule-file typos were silently ignored → strict validation with clear errors. **Reloading the demo created duplicate history points**: rule column order came from a set, so it varied between processes and broke dedupe → deterministic order plus a cross-process test (fails on the old code, passes on the new). Cleaning-save errors were swallowed with a bare `pass` → logged. KPI labels truncated, Arabic subtitle bidi → layout fixes |
 | 10 | **Hardening, scale, docs** | Benchmark to 1M rows, sample reports, docs, interview material | `benchmark.py` | Benchmark caption claimed Isolation Forest ran, but customers has one numeric column (it needs two) → benchmark switched to sales and now records whether it ran. Isolation Forest scored every row twice (`score_samples` + `predict`) → single pass; anomaly stage at 1M rows 20.0 s → 10.2 s, total 53.7 s → 44.6 s |
-| 11 | **Real-world Arabic exports** | Header-row detection; Unicode-safe label normalisation; Arabic shaping in the PDF | Regression tests (2 of 3 fail on the old code) | Title rows above the header were read as column names. All Arabic labels collapsed to `''` (RE2 `\w` is ASCII-only under pandas 3), so whole columns were flagged as spelling variants. Arabic printed as reversed, isolated letters in the PDF |
+| 11 | **First real file** (Arabic municipal reports, 112k rows) | Header-row detection; Unicode-safe label normalisation; Arabic shaping in the PDF | Regression tests (2 of 3 fail on the old code); re-assessment of the file | Title row read as header. All Arabic labels collapsed to `''` (RE2 `\w` is ASCII-only under pandas 3), so consistency read 61.75 instead of 100. Arabic printed as reversed, isolated letters in the PDF |
 
 ## Limitations remaining after phase 11
 
-See `RESULTS.md` §6.
+See `RESULTS.md` §7.
 
 ## Next phases (not built)
 

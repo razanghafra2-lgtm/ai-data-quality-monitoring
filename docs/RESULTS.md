@@ -18,7 +18,7 @@ Every number here was produced by a script in this repository on the final code 
 | product_inventory | 500 | auto | 9 | 3 | 1.0000 | 0.4634 | 99.60 | Fair | 0.44 |
 
 **Reading it.**
-- *Configured* (business rules + reference data): 61 of 62 defect types fully detected. The two imperfections are explained in §6 (limitations 3 and 4).
+- *Configured* (business rules + reference data): 61 of 62 defect types fully detected. The two imperfections are explained in §7 (limitations 3 and 4).
 - *Auto* (a raw upload with no rules) never raised a false alarm on a labelled type (precision 1.0). The defects it misses can't be detected without business knowledge: whether a ship date may precede an order date, which customer IDs exist, what the master price is. This is the measured value of configuring rules: +20 to +53 recall points.
 - Auto-mode scores are *higher* for three datasets: the platform cannot penalise what it cannot check. That is the reason accuracy and timeliness show "Not assessed" instead of 100.
 
@@ -33,7 +33,7 @@ The same generators with `error_scale=0`, assessed with the full business rules 
 | product_inventory | 500 | 100.00 | 0 | 1 (Isolation Forest, 1 % by construction) |
 | sales_transactions | 20,000 | 100.00 | 0 | 3 (Isolation Forest 200 rows; Tukey far-out on total_amount 5 and quantity 3) |
 
-Clean data scores 100 with no scored issues. The unscored items show that the anomaly layer always proposes the most unusual records for review. That is why it never affects the score (see §6, limitation 5).
+Clean data scores 100 with no scored issues. The unscored items show that the anomaly layer always proposes the most unusual records for review. That is why it never affects the score (see §7, limitation 5).
 
 ## 3. Cleaning effect
 
@@ -64,7 +64,28 @@ Other timings: PDF + Excel report about 0.1 s each; demo seeding (16 assessments
 
 `pytest`: **117 passed** in about 50 s, **89 %** line coverage (`docs/results/test_report.txt`). Per-file breakdown in `TESTING.md`.
 
-## 6. Limitations (honest list)
+## 6. First real-world file (municipal service reports, Arabic)
+
+An Excel export of 112,260 municipal service reports (July–September 2026; report type, neighbourhood, processing hours, peak-time window, date, repeat flag; no personal data), assessed in automatic mode without business rules.
+
+| | Before fixes | After fixes |
+|---|---|---|
+| Header detected | No: the title row "مجموعة حركة البلاغات التنبؤية" was read as the header | Yes: title row skipped automatically |
+| Consistency | 61.75: every Arabic label in a column was treated as a "spelling variant" of every other | 100.00 |
+| Overall | 91.88 (Fair) | **99.05 (Excellent)**, clean-record rate 91.16 %, runtime 1.7 s |
+
+Remaining findings: 5,405 exact duplicate rows (4.81 %), 980 missing processing times (0.87 %), and review items (6,743 far-out processing times, maximum 2,336 h; skewness 5.1; 361 possible typos in report types).
+
+**What the real file taught (three defects that synthetic English data could not reveal):**
+1. **Title rows above the header**, which are common in government and ERP exports. Added automatic header-row detection for CSV and XLSX.
+2. **Arabic category labels all collapsed to the same key.** pandas 3 runs `.str` regexes on PyArrow's RE2 engine, where `\w` is ASCII-only, so every Arabic letter was stripped. Normalisation now uses Python's Unicode-aware `re`.
+3. **Arabic in the PDF printed as disconnected letters in reverse order.** Text is now shaped with `arabic-reshaper` + `python-bidi`.
+
+Each has a regression test, and the tests for 2 and 3 fail on the previous code.
+
+**Interpretation caveat:** the file has no report ID. Two genuinely separate reports with the same type, neighbourhood, hours, time window and date are indistinguishable from a duplicate, so the 5,405 "exact duplicates" need confirmation from the data owner before anything is removed.
+
+## 7. Limitations (honest list)
 
 | # | Limitation | Evidence / impact | Mitigation or next step |
 |---|---|---|---|
