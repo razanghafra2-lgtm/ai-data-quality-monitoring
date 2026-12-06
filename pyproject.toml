@@ -21,6 +21,9 @@ ignore = [
     "B023",   # closures here are called inside the loop iteration that defines them (reviewed)
 ]
 
+[tool.ruff.lint.isort]
+known-first-party = ["datapulse"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "B"]
 "scripts/**" = ["S603", "S607"]

@@ -1,6 +1,6 @@
 # secrets & local state
 .env
-storage/
+/storage/
 *.db
 *.db-wal
 *.db-shm

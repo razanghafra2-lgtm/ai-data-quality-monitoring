@@ -43,6 +43,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t datapulse:ci .
+      - name: Every module imports inside the image
+        run: docker run --rm datapulse:ci python -c "from datapulse.ui import pages_act, pages_analyze; from datapulse.storage import repository; print('imports ok')"
       - name: Smoke test the container
         run: |
           docker run -d --name dp -p 8501:8501 datapulse:ci
