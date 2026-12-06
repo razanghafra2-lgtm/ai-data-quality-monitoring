@@ -117,3 +117,29 @@ def test_excel_roundtrip():
 def test_corrupted_xlsx_is_rejected_cleanly():
     with pytest.raises(FileValidationError):
         load_bytes("x.xlsx", b"PK\x03\x04garbage-not-a-zip")
+
+
+def test_title_rows_above_header_are_skipped_csv():
+    data = "تقرير شهري\n\nالفئة,المدينة,القيمة\nأ,الرياض,8\nب,جدة,32\n".encode()
+    ds = load_bytes("r.csv", data)
+    assert ds.header_row == 2 and list(ds.df.columns) == ["الفئة", "المدينة", "القيمة"] and len(ds.df) == 2
+
+
+def test_title_row_above_header_is_skipped_xlsx():
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["Monthly report"])
+    ws.append(["type", "site", "hours"])
+    ws.append(["light", "A", 8])
+    ws.append(["park", "B", 32])
+    buf = io.BytesIO()
+    wb.save(buf)
+    ds = load_bytes("r.xlsx", buf.getvalue())
+    assert ds.header_row == 1 and list(ds.df.columns) == ["type", "site", "hours"] and len(ds.df) == 2
+
+
+def test_normal_header_with_blank_name_is_not_shifted():
+    ds = load_bytes("n.csv", b"id,,amount\n1,x,3\n2,y,4\n")
+    assert ds.header_row == 0 and ds.df.columns[0] == "id" and len(ds.df) == 2

@@ -58,3 +58,14 @@ def test_streamlit_app_smoke(monkeypatch, tmp_path):
     assert not at.exception
     assert at.session_state["result"] is not None
     assert at.session_state["result"].scorecard.overall > 0
+
+
+def test_pdf_shapes_arabic_text():
+    """Regression: Arabic column names printed as isolated letters in reverse order."""
+    from datapulse.reporting.pdf_report import _shape
+
+    out = _shape("Missing values in 'زمن المعالجة'")
+    assert out.startswith("Missing values in '")
+    assert "زمن" not in out          # raw isolated letters replaced ...
+    assert any("ﹰ" <= ch <= "﻿" for ch in out)  # ... by joined presentation forms
+    assert _shape("plain English") == "plain English"

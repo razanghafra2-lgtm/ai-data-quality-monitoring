@@ -1,6 +1,8 @@
 """PDF report (ReportLab Platypus)."""
 from __future__ import annotations
 
+import re
+
 import io
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -51,8 +53,27 @@ def _styles():
     }
 
 
+_ARABIC = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]")
+
+
+def _shape(text: str) -> str:
+    """Make Arabic readable in the PDF: join letters into their contextual forms and order
+    right-to-left runs for display. ReportLab does neither by itself, so without this Arabic
+    column names and values print as disconnected letters in reverse order. The text keeps a
+    left-to-right base direction because the report itself is in English."""
+    text = str(text)
+    if not _ARABIC.search(text):
+        return text
+    try:
+        import arabic_reshaper
+        from bidi import get_display
+    except ImportError:  # pragma: no cover - optional dependency missing: print unshaped
+        return text
+    return get_display(arabic_reshaper.reshape(text), base_dir="L")
+
+
 def _p(text, style):
-    return Paragraph(escape(str(text)), style)
+    return Paragraph(escape(_shape(text)), style)
 
 
 def _dimension_chart(result: AssessmentResult) -> Drawing:
@@ -88,7 +109,7 @@ def _footer(canvas, doc, result: AssessmentResult):
     canvas.saveState()
     canvas.setFont(_FONT, 7)
     canvas.setFillColor(colors.HexColor("#666666"))
-    canvas.drawString(15 * mm, 10 * mm, f"DataPulse · {result.dataset_name} · assessed "
+    canvas.drawString(15 * mm, 10 * mm, f"DataPulse · {_shape(result.dataset_name)} · assessed "
                                          f"{result.created_at.strftime('%Y-%m-%d %H:%M UTC')}")
     canvas.drawRightString(A4[0] - 15 * mm, 10 * mm, f"Page {doc.page}")
     canvas.setStrokeColor(colors.HexColor(BRAND))

@@ -9,7 +9,7 @@ All figures are measured results from this repository (`docs/RESULTS.md`). Keep 
 - Detected 61 of 62 injected defect types (precision ≥ 0.99, recall ≥ 0.99) on four synthetic business datasets with ground-truth labels; with no configuration, zero false alarms on labelled defects (precision 1.0).
 - Added statistical and ML anomaly detection (log-scale Tukey fences, Isolation Forest) and PSI drift monitoring; removed false drift alarms by storing the baseline's observed bin shares.
 - Designed a grounded LLM assistant: PII-masked JSON context, a post-hoc numeric verifier, and a deterministic English/Arabic fallback when the API is unavailable.
-- Processed 1M rows in 45 s (4 vCPU); halved anomaly-stage time by removing a redundant model pass. 112 automated tests, 89 % coverage; PDF/Excel reporting; SQLite/PostgreSQL history with SQL analytics.
+- Processed 1M rows in 45 s (4 vCPU); halved anomaly-stage time by removing a redundant model pass. 117 automated tests, 89 % coverage; PDF/Excel reporting; SQLite/PostgreSQL history with SQL analytics.
 
 ## Short version (one line)
 

@@ -95,7 +95,7 @@ I needed per-unit evaluated/failed masks to drive the score, severity and cleani
 `ast.parse(mode="eval")`, then every node is checked against a whitelist: arithmetic, comparisons, boolean operators, names, constants, and calls to six named functions. Attributes, subscripts, lambdas, comprehensions, keyword arguments and dunder names are rejected before any data is touched. Evaluation is vectorised over pandas Series.
 
 **29. How did you test the Streamlit UI?**
-Streamlit's AppTest renders all ten pages headlessly, plus two in Arabic. It clicks *Apply* in the Cleaning Studio and asserts the score improves, sends a chat message, and checks that a typo in the rules editor shows an error rather than crashing. Playwright drives the real app for screenshots and fails on console errors. In total: 112 tests, 89 % coverage.
+Streamlit's AppTest renders all ten pages headlessly, plus two in Arabic. It clicks *Apply* in the Cleaning Studio and asserts the score improves, sends a chat message, and checks that a typo in the rules editor shows an error rather than crashing. Playwright drives the real app for screenshots and fails on console errors. In total: 117 tests, 89 % coverage.
 
 **30. What bugs did your tests or measurements find that you didn't expect?**
 (a) The cleaned CSV export corrupted phone numbers, found by re-importing the export. (b) Hash-randomised rule ordering broke history deduplication, found from a duplicate point on the trend chart. (c) The benchmark claimed Isolation Forest ran on a dataset with only one numeric column. (d) The data generator produced under-age customers, which the platform's own rules flagged. Each one now has a fix and, where possible, a test.

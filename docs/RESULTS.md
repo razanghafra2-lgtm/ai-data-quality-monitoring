@@ -62,7 +62,7 @@ Other timings: PDF + Excel report about 0.1 s each; demo seeding (16 assessments
 
 ## 5. Tests
 
-`pytest`: **112 passed** in about 50 s, **89 %** line coverage (`docs/results/test_report.txt`). Per-file breakdown in `TESTING.md`.
+`pytest`: **117 passed** in about 50 s, **89 %** line coverage (`docs/results/test_report.txt`). Per-file breakdown in `TESTING.md`.
 
 ## 6. Limitations (honest list)
 
@@ -75,7 +75,7 @@ Other timings: PDF + Excel report about 0.1 s each; demo seeding (16 assessments
 | 5 | Anomaly findings always appear (Isolation Forest flags its contamination share) | Visible on clean data in §2 | Unscored and labelled "review"; contamination (1 %) is a code-level parameter in `anomaly.py`, not yet exposed in the UI |
 | 6 | Isolation Forest needs ≥ 2 numeric columns (customers has 1) | No multivariate check on customers | Univariate checks still run |
 | 7 | Memory is about 14× the CSV size (raw strings as Python objects) | 1.75 GB at 1M rows | Arrow string dtype / Polars for larger files |
-| 8 | Arabic covers the UI and the offline assistant's intents; **issue titles, descriptions and PDF/Excel reports are in English** | Mixed-language screens in Arabic mode | Translate the remediation knowledge base and report templates |
+| 8 | Arabic covers the UI and the offline assistant's intents; **issue titles, descriptions and report templates are in English** (Arabic data values print correctly) | Mixed-language screens in Arabic mode; long lines mixing Arabic and English may wrap imperfectly in the PDF | Translate the remediation knowledge base and report templates |
 | 9 | No authentication; workspaces are per browser session | See `SECURITY.md` | SSO in front of the app; workspace = team |
 | 10 | SQLite for a single node | Concurrent writers are serialised | PostgreSQL via `DATAPULSE_DATABASE_URL` |
 | 11 | Default weights, bands and severity points are documented judgements, not empirically calibrated | They change the headline number | All are configurable and stored with each assessment |

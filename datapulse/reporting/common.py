@@ -41,7 +41,7 @@ METHODOLOGY = [
     "are redistributed proportionally.",
     "Bands: Excellent >= 99, Good >= 95, Fair >= 90, Poor < 90 (tolerated defect rates of 1%, 5% and 10%). If any "
     "Critical issue exists, the band is capped at Fair (critical-issue gate).",
-    "Severity points = defect base (1-5) + column criticality (-1..+1) + prevalence (-1..+2); Critical >= 6, "
+    "Severity points = defect base (0-5) + column criticality (-1..+1) + prevalence (-1..+2); Critical >= 6, "
     "High 4-5, Medium 2-3, Low <= 1. Unconfirmed findings are capped at High.",
     "Anomalies (Tukey far-out fences, sentinel detection, Isolation Forest) and drift alerts (PSI) are suspected "
     "issues: they are reported for review but do not reduce the score.",

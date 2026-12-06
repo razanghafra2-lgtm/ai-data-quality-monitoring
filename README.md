@@ -23,7 +23,7 @@ All numbers below come from scripts in this repository. Re-run them to reproduce
 |---|---|---|
 | Detection on 4 synthetic datasets with 62 injected defect types (business rules configured) | micro precision **0.996–1.000**, micro recall **0.992–1.000**; 61 of 62 defect types fully detected | `scripts/evaluate_detection.py` → `docs/results/detection_metrics.md` |
 | Same, auto mode (no rules or reference data) | precision **1.000** on every dataset, recall **0.46–0.80** | same |
-| Automated tests | **112 passed**, 89 % line coverage | `pytest` → `docs/results/test_report.txt` |
+| Automated tests | **117 passed**, 89 % line coverage | `pytest` → `docs/results/test_report.txt` |
 | Scale (13 columns, rules + reference data + Isolation Forest) | 1,000,000 rows (124 MB CSV) in **44.6 s**, peak RSS 1.75 GB, 4 vCPU | `scripts/benchmark.py` → `docs/results/benchmark.md` |
 | Cleaning (customers sample) | score 97.97 → 98.66; records with no confirmed issue 59.1 % → 75.0 %; 100 exact duplicates removed | `scripts/build_sample_reports.py` → `reports/samples/summary.json` |
 
@@ -48,7 +48,7 @@ The app opens with four sample business datasets (customers, sales, employees, i
 
 ```bash
 pip install -r requirements-dev.txt
-pytest                                   # 112 tests, ~50 s
+pytest                                   # 117 tests, ~50 s
 python scripts/evaluate_detection.py     # precision/recall vs. injected ground truth
 python scripts/benchmark.py 100000 1000000
 python scripts/build_sample_reports.py   # regenerate reports/samples/

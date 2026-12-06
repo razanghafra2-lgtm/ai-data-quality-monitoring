@@ -114,3 +114,16 @@ def test_shipped_rule_files_roundtrip():
     for f in (Path(__file__).resolve().parents[1] / "config" / "rules").glob("*.yaml"):
         rs = RuleSet.from_file(f)
         assert RuleSet.from_yaml(rs.to_yaml()).to_dict() == rs.to_dict()
+
+
+def test_arabic_categories_are_not_collapsed():
+    """Regression: with Arrow-backed strings, RE2's ASCII-only \\w turned every Arabic label into ''."""
+    from datapulse.checks.validity import normalize_label
+
+    s = pd.Series(["نعم", "لا يوجد", "الرياض", "Gold", "gold ", "Café", None])
+    out = normalize_label(s).tolist()
+    assert out[:6] == ["نعم", "لا يوجد", "الرياض", "gold", "gold", "café"] and pd.isna(out[6])
+
+    df = pd.DataFrame({"flag": ["نعم", "لا يوجد"] * 50, "city": ["الرياض", "جدة", "الدمام", "مكة"] * 25})
+    res = assess(df, "ar", as_of="2026-12-01", enable_ml=False)
+    assert not [i for i in res.issues if i.check in ("category_variants", "suspected_typo")]

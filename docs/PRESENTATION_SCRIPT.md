@@ -38,7 +38,7 @@ One click produces the PDF for management and an Excel workbook for analysts."
 - With no configuration at all, precision was 1.0: no false alarms on the labelled defects.
 - On defect-free data it scores exactly 100.
 - It processes **one million rows in 45 seconds**.
-- And there are **112 automated tests**.
+- And there are **117 automated tests**.
 
 Measuring also found real bugs. The cleaned export was corrupting phone numbers. Hash randomisation was breaking the history. Each one now has a regression test."
 

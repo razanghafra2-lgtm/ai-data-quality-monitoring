@@ -17,10 +17,26 @@ from ..profiling import EMAIL_RE, PHONE_ALLOWED_RE, missing_masks
 from .base import CheckContext, Issue
 
 
+_PUNCT = re.compile(r"[^\w\s]")   # Python re: \w is Unicode-aware (Arabic, accented letters, digits)
+_SPACES = re.compile(r"\s+")
+
+
+def _norm_one(v: str) -> str:
+    return _SPACES.sub(" ", _PUNCT.sub(" ", v.casefold())).strip()
+
+
 def normalize_label(s: pd.Series) -> pd.Series:
-    """Canonical comparison key for categories: case-, space- and punctuation-insensitive."""
-    return (s.astype("string").str.lower().str.replace(r"[^\w\s]", " ", regex=True)
-            .str.replace(r"\s+", " ", regex=True).str.strip())
+    r"""Canonical comparison key for categories: case-, space- and punctuation-insensitive.
+
+    Deliberately uses Python's ``re`` on distinct values, not ``Series.str.replace``: with
+    pandas' Arrow-backed string dtype the regex engine is RE2, where ``\w`` is ASCII-only,
+    so every Arabic letter would be stripped and all Arabic labels would collapse to ''.
+    """
+    s = pd.Series(s)
+    uniq = pd.unique(s.dropna())
+    mapping = {u: _norm_one(str(u)) for u in uniq}
+    return pd.Series([mapping.get(v) if v is not None and not (isinstance(v, float) and pd.isna(v)) else pd.NA
+                      for v in s.astype(object)], index=s.index, dtype=object)
 
 
 def _domain_from_reference(ctx: CheckContext, ref: dict) -> tuple[set[str], dict[str, str]] | None:
