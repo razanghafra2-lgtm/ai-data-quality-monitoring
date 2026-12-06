@@ -1,4 +1,5 @@
 """Detection accuracy against the injected ground truth, plus targeted unit cases."""
+
 import pandas as pd
 import pytest
 
@@ -14,19 +15,26 @@ def _detected(result):
     return out
 
 
-@pytest.mark.parametrize("dataset,min_precision,min_recall", [
-    ("customers", 0.99, 1.0),
-    ("sales_transactions", 0.99, 1.0),
-    ("employees", 0.99, 1.0),
-    ("product_inventory", 0.99, 0.99),
-])
-def test_configured_detection_matches_ground_truth(configured, ground_truth, dataset, min_precision, min_recall):
+@pytest.mark.parametrize(
+    "dataset,min_precision,min_recall",
+    [
+        ("customers", 0.99, 1.0),
+        ("sales_transactions", 0.99, 1.0),
+        ("employees", 0.99, 1.0),
+        ("product_inventory", 0.99, 0.99),
+    ],
+)
+def test_configured_detection_matches_ground_truth(
+    configured, ground_truth, dataset, min_precision, min_recall
+):
     _, result = configured[dataset]
     det = _detected(result)
     tp = fp = fn = 0
     for key, rows in ground_truth[dataset].items():
         t, d = set(rows), det.get(key, set())
-        tp += len(t & d); fp += len(d - t); fn += len(t - d)
+        tp += len(t & d)
+        fp += len(d - t)
+        fn += len(t - d)
     assert tp / (tp + fp) >= min_precision
     assert tp / (tp + fn) >= min_recall
 
@@ -45,10 +53,16 @@ def test_auto_mode_has_no_false_alarms_on_labelled_types(customers_auto, ground_
 
 
 def test_small_frame_checks(small_df):
-    rules = RuleSet.from_dict({"dataset": "t", "primary_key": ["id"], "columns": {
-        "age": {"type": "integer", "min": 0, "max": 120},
-        "tier": {"type": "categorical", "allowed_values": ["Gold", "Silver", "Bronze"]},
-    }})
+    rules = RuleSet.from_dict(
+        {
+            "dataset": "t",
+            "primary_key": ["id"],
+            "columns": {
+                "age": {"type": "integer", "min": 0, "max": 120},
+                "tier": {"type": "categorical", "allowed_values": ["Gold", "Silver", "Bronze"]},
+            },
+        }
+    )
     res = assess(small_df, "t", rules, as_of="2026-12-01", enable_ml=False)
     checks = {(i.check, i.column) for i in res.issues}
     assert ("duplicate_rows", None) in checks
@@ -60,8 +74,9 @@ def test_small_frame_checks(small_df):
 
 def test_cross_column_row_rule():
     df = pd.DataFrame({"start": ["2024-01-01", "2024-03-01"], "end": ["2024-02-01", "2024-02-01"]})
-    rules = RuleSet.from_dict({"dataset": "t", "row_rules": [{"name": "end_after_start",
-                                                               "expression": "end >= start"}]})
+    rules = RuleSet.from_dict(
+        {"dataset": "t", "row_rules": [{"name": "end_after_start", "expression": "end >= start"}]}
+    )
     res = assess(df, "t", rules, as_of="2026-12-01", enable_ml=False)
     hits = [i for i in res.issues if i.check == "rule_violation"]
     assert len(hits) == 1 and hits[0].row_index.tolist() == [1]
@@ -70,9 +85,22 @@ def test_cross_column_row_rule():
 def test_reference_data_drives_accuracy():
     df = pd.DataFrame({"sku": ["A", "B", "C"], "price": ["10.00", "20.00", "31.00"]})
     ref = pd.DataFrame({"sku": ["A", "B", "C"], "price": ["10.00", "20.00", "30.00"]})
-    rules = RuleSet.from_dict({"dataset": "t", "accuracy_rules": [{"name": "price_ok", "column": "price", "key": "sku",
-                                                              "reference_dataset": "master", "reference_key": "sku",
-                                                              "reference_column": "price", "tolerance": 0.01}]})
+    rules = RuleSet.from_dict(
+        {
+            "dataset": "t",
+            "accuracy_rules": [
+                {
+                    "name": "price_ok",
+                    "column": "price",
+                    "key": "sku",
+                    "reference_dataset": "master",
+                    "reference_key": "sku",
+                    "reference_column": "price",
+                    "tolerance": 0.01,
+                }
+            ],
+        }
+    )
     res = assess(df, "t", rules, {"master": ref}, as_of="2026-12-01", enable_ml=False)
     acc = res.scorecard.dimensions["accuracy"]
     assert acc.assessed and acc.failed == 1 and acc.evaluated == 3

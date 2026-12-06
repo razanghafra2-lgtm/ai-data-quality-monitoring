@@ -4,6 +4,7 @@ All tunable settings live here and can be overridden with environment variables
 (optionally loaded from a local ``.env`` file). Secrets such as the LLM API key are
 *only* read from the environment and are never written to disk, logs or the database.
 """
+
 from __future__ import annotations
 
 import os
@@ -54,9 +55,7 @@ class Settings:
     llm_max_tokens: int = _env_int("DATAPULSE_LLM_MAX_TOKENS", 4000)
     llm_timeout_s: int = _env_int("DATAPULSE_LLM_TIMEOUT_S", 60)
     # values listed here are never sent to the LLM, even as examples
-    pii_semantic_types: tuple[str, ...] = field(
-        default=("email", "phone", "person_name", "national_id")
-    )
+    pii_semantic_types: tuple[str, ...] = field(default=("email", "phone", "person_name", "national_id"))
 
     @property
     def llm_enabled(self) -> bool:

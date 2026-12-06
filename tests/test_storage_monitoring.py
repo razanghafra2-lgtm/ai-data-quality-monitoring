@@ -1,4 +1,5 @@
 """Persistence (workspace isolation, idempotency, history) and drift monitoring."""
+
 import numpy as np
 import pandas as pd
 
@@ -28,8 +29,8 @@ def test_issue_trend_sql_aggregation(configured, db_url):
 
 
 def test_psi_basics():
-    assert psi(np.array([.5, .5]), np.array([.5, .5])) == 0
-    assert psi(np.array([.9, .1]), np.array([.1, .9])) > 1
+    assert psi(np.array([0.5, 0.5]), np.array([0.5, 0.5])) == 0
+    assert psi(np.array([0.9, 0.1]), np.array([0.1, 0.9])) > 1
     assert categorical_psi({"a": 50, "b": 50}, {"a": 50, "b": 50}) == 0
 
 

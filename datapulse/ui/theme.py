@@ -4,6 +4,7 @@ Colours follow a validated data-viz palette: one sequential blue for magnitude,
 a fixed categorical order for identity, and reserved status colours for severity
 (always paired with a text label, never colour alone).
 """
+
 from __future__ import annotations
 
 import plotly.graph_objects as go
@@ -13,19 +14,29 @@ BLUE = "#1b64be"
 BLUE_LIGHT = "#84b9f3"
 CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 SEVERITY = {"Critical": "#dc3c3d", "High": "#f18a59", "Medium": "#fbb315", "Low": "#9c9c9c"}
-BAND = {"Excellent": "#0aac23", "Good": "#257de0", "Fair": "#f18a59", "Poor": "#dc3c3d", "Not assessed": "#9c9c9c"}
+BAND = {
+    "Excellent": "#0aac23",
+    "Good": "#257de0",
+    "Fair": "#f18a59",
+    "Poor": "#dc3c3d",
+    "Not assessed": "#9c9c9c",
+}
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 
-pio.templates["datapulse"] = go.layout.Template(layout=dict(
-    font=dict(family="Inter, Segoe UI, Roboto, Noto Sans Arabic, Arial, sans-serif", color=TEXT, size=13),
-    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", colorway=CATEGORICAL,
-    margin=dict(l=10, r=10, t=36, b=10),
-    xaxis=dict(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont=dict(color=TEXT_2)),
-    yaxis=dict(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont=dict(color=TEXT_2)),
-    hoverlabel=dict(bgcolor="white", bordercolor=GRID, font=dict(color=TEXT)),
-    title=dict(font=dict(size=14, color=TEXT), x=0, xanchor="left"),
-    legend=dict(orientation="h", y=-0.15, font=dict(color=TEXT_2)),
-))
+pio.templates["datapulse"] = go.layout.Template(
+    layout=dict(
+        font=dict(family="Inter, Segoe UI, Roboto, Noto Sans Arabic, Arial, sans-serif", color=TEXT, size=13),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        colorway=CATEGORICAL,
+        margin=dict(l=10, r=10, t=36, b=10),
+        xaxis=dict(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont=dict(color=TEXT_2)),
+        yaxis=dict(gridcolor=GRID, zeroline=False, linecolor=GRID, tickfont=dict(color=TEXT_2)),
+        hoverlabel=dict(bgcolor="white", bordercolor=GRID, font=dict(color=TEXT)),
+        title=dict(font=dict(size=14, color=TEXT), x=0, xanchor="left"),
+        legend=dict(orientation="h", y=-0.15, font=dict(color=TEXT_2)),
+    )
+)
 pio.templates.default = "datapulse"
 
 CSS = """

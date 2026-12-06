@@ -9,12 +9,12 @@ Covers
 Metric: consistency = 1 - inconsistent units / evaluated units, where a unit is a cell
 (formatting checks) or a row (rule checks).
 """
+
 from __future__ import annotations
 
 import difflib
 
 import numpy as np
-import pandas as pd
 
 from ..expressions import UnsafeExpressionError, evaluate, referenced_columns, uses_null_functions
 from ..profiling import missing_masks
@@ -28,7 +28,6 @@ def _category_variants(ctx: CheckContext, col: str, present: np.ndarray) -> None
     raw = ctx.raw[col].astype("string").str.strip()
     vals = raw[present]
     norm = normalize_label(vals)
-    counts = vals.value_counts()
     canon = {}
     variant = np.zeros(len(ctx.raw), dtype=bool)
     mapping = {}
@@ -40,11 +39,23 @@ def _category_variants(ctx: CheckContext, col: str, present: np.ndarray) -> None
     if mapping:
         variant = present & raw.isin(list(mapping)).fillna(False).to_numpy()
         ctx.ledger.record("consistency", col, present, variant)
-        ctx.add(Issue("category_variants", f"Same category written in different ways in '{col}'", "consistency", col,
-                      -1, int(present.sum()), detection="automatic",
-                      description=(f"{int(variant.sum()):,} values differ from the dominant spelling only by case, "
-                                   f"spacing or punctuation (e.g. {', '.join(repr(k) for k in list(mapping)[:3])})."),
-                      evidence={"suggested_mapping": dict(list(mapping.items())[:20])}), variant)
+        ctx.add(
+            Issue(
+                "category_variants",
+                f"Same category written in different ways in '{col}'",
+                "consistency",
+                col,
+                -1,
+                int(present.sum()),
+                detection="automatic",
+                description=(
+                    f"{int(variant.sum()):,} values differ from the dominant spelling only by case, "
+                    f"spacing or punctuation (e.g. {', '.join(repr(k) for k in list(mapping)[:3])})."
+                ),
+                evidence={"suggested_mapping": dict(list(mapping.items())[:20])},
+            ),
+            variant,
+        )
     # suspected typos: a rare label very similar to a frequent one
     norm_counts = norm.value_counts()
     total = int(present.sum())
@@ -58,12 +69,26 @@ def _category_variants(ctx: CheckContext, col: str, present: np.ndarray) -> None
     if typo_map:
         rx = raw.isin([k for k in typo_map]).fillna(False).to_numpy()
         typo = present & rx
-        ctx.add(Issue("suspected_typo", f"Possible misspelled categories in '{col}'", "consistency", col, -1,
-                      int(present.sum()), detection="heuristic", scored=False, needs_business_context=True,
-                      description=(f"{int(typo.sum()):,} rare values look like misspellings of frequent ones "
-                                   f"(e.g. {', '.join(f'{a!r}→{b!r}' for a, b in list(typo_map.items())[:3])}). "
-                                   "Confirm before merging."),
-                      evidence={"suggested_mapping": typo_map}), typo)
+        ctx.add(
+            Issue(
+                "suspected_typo",
+                f"Possible misspelled categories in '{col}'",
+                "consistency",
+                col,
+                -1,
+                int(present.sum()),
+                detection="heuristic",
+                scored=False,
+                needs_business_context=True,
+                description=(
+                    f"{int(typo.sum()):,} rare values look like misspellings of frequent ones "
+                    f"(e.g. {', '.join(f'{a!r}→{b!r}' for a, b in list(typo_map.items())[:3])}). "
+                    "Confirm before merging."
+                ),
+                evidence={"suggested_mapping": typo_map},
+            ),
+            typo,
+        )
 
 
 def run(ctx: CheckContext) -> None:
@@ -79,12 +104,23 @@ def run(ctx: CheckContext) -> None:
         ws = present & (s != s.str.strip()).fillna(False).to_numpy()
         ctx.ledger.record("consistency", col, present, ws)
         if ws.any():
-            ctx.add(Issue("whitespace", f"Leading/trailing spaces in '{col}'", "consistency", col, -1, int(present.sum()),
-                          description=f"{int(ws.sum()):,} values have leading or trailing spaces, which breaks "
-                                      "joins, grouping and exact matching.",
-                          evidence={"examples": [repr(v) for v in ctx.examples(col, ws, 3)]}), ws)
-        if st == "categorical" and not (rule and (rule.allowed_values or (rule.reference and
-                                                                         rule.reference_kind == "domain"))):
+            ctx.add(
+                Issue(
+                    "whitespace",
+                    f"Leading/trailing spaces in '{col}'",
+                    "consistency",
+                    col,
+                    -1,
+                    int(present.sum()),
+                    description=f"{int(ws.sum()):,} values have leading or trailing spaces, which breaks "
+                    "joins, grouping and exact matching.",
+                    evidence={"examples": [repr(v) for v in ctx.examples(col, ws, 3)]},
+                ),
+                ws,
+            )
+        if st == "categorical" and not (
+            rule and (rule.allowed_values or (rule.reference and rule.reference_kind == "domain"))
+        ):
             _category_variants(ctx, col, present)
         dp = ctx.profile.date_parses.get(col)
         if dp is not None and dp.dominant:
@@ -93,23 +129,42 @@ def run(ctx: CheckContext) -> None:
             ctx.ledger.record("consistency", col, present, mixed)
             if mixed.any():
                 fams = dp.family[mixed].value_counts().to_dict()
-                ctx.add(Issue("mixed_date_format", f"Mixed date formats in '{col}'", "consistency", col, -1,
-                              int(present.sum()), needs_business_context=dp.ambiguous,
-                              description=(f"{int(mixed.sum()):,} dates use a format other than the dominant "
-                                           f"'{dp.dominant}' ({', '.join(f'{k}: {v}' for k, v in fams.items())})."
-                                           + (" Day/month order is ambiguous and was assumed month-first; confirm."
-                                              if dp.ambiguous else
-                                              f" Day/month order inferred as {'day' if dp.dayfirst else 'month'}-first.")),
-                              evidence={"formats": {str(k): int(v) for k, v in fams.items()},
-                                        "dominant": dp.dominant, "examples": ctx.examples(col, mixed)}), mixed)
+                ctx.add(
+                    Issue(
+                        "mixed_date_format",
+                        f"Mixed date formats in '{col}'",
+                        "consistency",
+                        col,
+                        -1,
+                        int(present.sum()),
+                        needs_business_context=dp.ambiguous,
+                        description=(
+                            f"{int(mixed.sum()):,} dates use a format other than the dominant "
+                            f"'{dp.dominant}' ({', '.join(f'{k}: {v}' for k, v in fams.items())})."
+                            + (
+                                " Day/month order is ambiguous and was assumed month-first; confirm."
+                                if dp.ambiguous
+                                else f" Day/month order inferred as {'day' if dp.dayfirst else 'month'}-first."
+                            )
+                        ),
+                        evidence={
+                            "formats": {str(k): int(v) for k, v in fams.items()},
+                            "dominant": dp.dominant,
+                            "examples": ctx.examples(col, mixed),
+                        },
+                    ),
+                    mixed,
+                )
 
     # ---- cross-column business rules ---------------------------------------
     for rr in ctx.rules.row_rules:
         try:
             cols = referenced_columns(rr.expression)
             if not cols <= set(ctx.typed.columns):
-                ctx.errors.append(f"Rule '{rr.name}' skipped: column(s) "
-                                  f"{', '.join(sorted(cols - set(ctx.typed.columns)))} not found.")
+                ctx.errors.append(
+                    f"Rule '{rr.name}' skipped: column(s) "
+                    f"{', '.join(sorted(cols - set(ctx.typed.columns)))} not found."
+                )
                 continue
             passed = evaluate(rr.expression, ctx.typed).to_numpy()
         except (UnsafeExpressionError, TypeError, ValueError) as exc:
@@ -122,12 +177,25 @@ def run(ctx: CheckContext) -> None:
         failed = evaluated & ~passed
         ctx.ledger.record(rr.dimension, f"__rule__{rr.name}", evaluated, failed)
         if failed.any():
-            ctx.add(Issue("rule_violation", f"Business rule violated: {rr.name}", rr.dimension, rr.name, -1,
-                          int(evaluated.sum()), detection="rule" if rr.source == "user" else "heuristic",
-                          criticality=rr.criticality, needs_business_context=rr.source != "user",
-                          description=(f"{int(failed.sum()):,} of {int(evaluated.sum()):,} evaluated rows break the rule "
-                                       f"`{rr.expression}`. {rr.description}").strip(),
-                          evidence={"expression": rr.expression, "columns": sorted(cols)}), failed)
+            ctx.add(
+                Issue(
+                    "rule_violation",
+                    f"Business rule violated: {rr.name}",
+                    rr.dimension,
+                    rr.name,
+                    -1,
+                    int(evaluated.sum()),
+                    detection="rule" if rr.source == "user" else "heuristic",
+                    criticality=rr.criticality,
+                    needs_business_context=rr.source != "user",
+                    description=(
+                        f"{int(failed.sum()):,} of {int(evaluated.sum()):,} evaluated rows break the rule "
+                        f"`{rr.expression}`. {rr.description}"
+                    ).strip(),
+                    evidence={"expression": rr.expression, "columns": sorted(cols)},
+                ),
+                failed,
+            )
 
     # ---- referential integrity ---------------------------------------------
     for col, rule in ctx.rules.columns.items():
@@ -136,7 +204,9 @@ def run(ctx: CheckContext) -> None:
         ref_name, ref_col = rule.reference.get("dataset"), rule.reference.get("column")
         ref_df = raw if ref_name == "__self__" else ctx.references.get(ref_name)
         if ref_df is None or ref_col not in ref_df.columns:
-            ctx.errors.append(f"Referential check for '{col}' skipped: reference '{ref_name}.{ref_col}' not provided.")
+            ctx.errors.append(
+                f"Referential check for '{col}' skipped: reference '{ref_name}.{ref_col}' not provided."
+            )
             continue
         keys = set(ref_df[ref_col].dropna().astype(str).str.strip())
         null, disguised = missing_masks(raw[col])
@@ -146,9 +216,21 @@ def run(ctx: CheckContext) -> None:
         ctx.ledger.record("consistency", f"__fk__{col}", present, orphan)
         if orphan.any():
             target = "this dataset" if ref_name == "__self__" else f"'{ref_name}'"
-            ctx.add(Issue("referential_integrity", f"Orphan references in '{col}'", "consistency", col, -1,
-                          int(present.sum()), detection="reference", criticality=rule.criticality,
-                          description=(f"{int(orphan.sum()):,} '{col}' values do not exist in {target}.{ref_col} "
-                                       "(orphan records)."),
-                          evidence={"reference": f"{ref_name}.{ref_col}", "examples": ctx.examples(col, orphan)}),
-                    orphan)
+            ctx.add(
+                Issue(
+                    "referential_integrity",
+                    f"Orphan references in '{col}'",
+                    "consistency",
+                    col,
+                    -1,
+                    int(present.sum()),
+                    detection="reference",
+                    criticality=rule.criticality,
+                    description=(
+                        f"{int(orphan.sum()):,} '{col}' values do not exist in {target}.{ref_col} "
+                        "(orphan records)."
+                    ),
+                    evidence={"reference": f"{ref_name}.{ref_col}", "examples": ctx.examples(col, orphan)},
+                ),
+                orphan,
+            )

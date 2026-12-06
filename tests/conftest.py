@@ -1,4 +1,5 @@
 """Shared fixtures. Sample assessments are computed once per test session (they take ~4 s in total)."""
+
 from __future__ import annotations
 
 import json
@@ -19,8 +20,10 @@ from datapulse.engine import assess  # noqa: E402
 
 @pytest.fixture(scope="session")
 def ground_truth():
-    return {k: json.loads((ROOT / "data" / "ground_truth" / f"{k}.json").read_text())
-            for k in ("customers", "sales_transactions", "employees", "product_inventory")}
+    return {
+        k: json.loads((ROOT / "data" / "ground_truth" / f"{k}.json").read_text())
+        for k in ("customers", "sales_transactions", "employees", "product_inventory")
+    }
 
 
 @pytest.fixture(scope="session")
@@ -41,12 +44,14 @@ def customers_auto():
 
 @pytest.fixture
 def small_df():
-    return pd.DataFrame({
-        "id": ["A1", "A2", "A3", "A3", "A5", "A6"],
-        "email": ["a@x.com", "bad-email", "c@x.com", "c@x.com", "", "f@x.com"],
-        "age": ["34", "29", "41", "41", "-5", "38"],
-        "tier": ["Gold", "gold", "Silver", "Silver", "Gold", "Bronze"],
-    })
+    return pd.DataFrame(
+        {
+            "id": ["A1", "A2", "A3", "A3", "A5", "A6"],
+            "email": ["a@x.com", "bad-email", "c@x.com", "c@x.com", "", "f@x.com"],
+            "age": ["34", "29", "41", "41", "-5", "38"],
+            "tier": ["Gold", "gold", "Silver", "Silver", "Gold", "Bronze"],
+        }
+    )
 
 
 @pytest.fixture

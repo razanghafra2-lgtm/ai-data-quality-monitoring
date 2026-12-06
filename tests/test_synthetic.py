@@ -1,4 +1,5 @@
 """The synthetic data generator is deterministic and its labels point at real rows."""
+
 from datapulse.synthetic import generate_customers, generate_employees
 
 

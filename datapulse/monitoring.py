@@ -13,6 +13,7 @@ Common credit-risk rules of thumb: < 0.10 stable, 0.10-0.25 moderate shift,
 Drift is not necessarily an error (a promotion changes sales mix), so findings are
 reported as unscored monitoring alerts.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -46,9 +47,11 @@ def categorical_psi(prev_counts: dict, cur_counts: dict) -> float | None:
     keys = (set(prev_counts) & set(cur_counts)) - {"__other__"}
     if len(keys) < 2:
         return None
+
     def vec(counts):
         known = [counts.get(k, 0) for k in sorted(keys)]
         return np.array(known + [sum(counts.values()) - sum(known)], float)
+
     return psi(vec(prev_counts), vec(cur_counts))
 
 
@@ -62,22 +65,52 @@ def run(ctx: CheckContext, previous_columns: dict | None) -> None:
             continue
         dm = cp.missing_pct - float(prev.get("missing_pct", 0))
         if abs(dm) >= 5:
-            ctx.add(Issue("drift_null_rate", f"Missing-value rate changed in '{col}'", "monitoring", col, n, n,
-                          detection="monitoring", scored=False,
-                          description=(f"Missing values went from {prev.get('missing_pct', 0):.1f}% to "
-                                       f"{cp.missing_pct:.1f}% since the previous assessment ({dm:+.1f} pts). "
-                                       "A sudden change usually signals a broken upstream feed or a mapping change."),
-                          evidence={"previous": prev.get("missing_pct"), "current": round(cp.missing_pct, 3)}),
-                    column_level=True)
+            ctx.add(
+                Issue(
+                    "drift_null_rate",
+                    f"Missing-value rate changed in '{col}'",
+                    "monitoring",
+                    col,
+                    n,
+                    n,
+                    detection="monitoring",
+                    scored=False,
+                    description=(
+                        f"Missing values went from {prev.get('missing_pct', 0):.1f}% to "
+                        f"{cp.missing_pct:.1f}% since the previous assessment ({dm:+.1f} pts). "
+                        "A sudden change usually signals a broken upstream feed or a mapping change."
+                    ),
+                    evidence={"previous": prev.get("missing_pct"), "current": round(cp.missing_pct, 3)},
+                ),
+                column_level=True,
+            )
         value = kind = None
-        if cp.semantic_type in ("integer", "float") and prev.get("numeric", {}).get("psi_bins") and col in ctx.typed:
+        if (
+            cp.semantic_type in ("integer", "float")
+            and prev.get("numeric", {}).get("psi_bins")
+            and col in ctx.typed
+        ):
             value, kind = numeric_psi(prev["numeric"]["psi_bins"], ctx.typed[col]), "numeric"
         elif cp.semantic_type == "categorical" and prev.get("category_counts") and cp.category_counts:
             value, kind = categorical_psi(prev["category_counts"], cp.category_counts), "categorical"
         if value is not None and value >= 0.10:
             level = "significant" if value >= 0.25 else "moderate"
-            ctx.add(Issue("drift_distribution", f"Distribution shift in '{col}' (PSI {value:.2f})", "monitoring", col,
-                          n, n, detection="monitoring", scored=False, needs_business_context=True,
-                          description=(f"The {kind} distribution of '{col}' shows a {level} shift versus the previous "
-                                       f"assessment (PSI = {value:.3f}; >0.25 is significant)."),
-                          evidence={"psi": round(value, 4), "level": level}), column_level=True)
+            ctx.add(
+                Issue(
+                    "drift_distribution",
+                    f"Distribution shift in '{col}' (PSI {value:.2f})",
+                    "monitoring",
+                    col,
+                    n,
+                    n,
+                    detection="monitoring",
+                    scored=False,
+                    needs_business_context=True,
+                    description=(
+                        f"The {kind} distribution of '{col}' shows a {level} shift versus the previous "
+                        f"assessment (PSI = {value:.3f}; >0.25 is significant)."
+                    ),
+                    evidence={"psi": round(value, 4), "level": level},
+                ),
+                column_level=True,
+            )

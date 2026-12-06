@@ -2,6 +2,7 @@
 
 Usage:  python scripts/seed_demo.py && python scripts/check_sql.py
 """
+
 from __future__ import annotations
 
 import re
@@ -26,7 +27,9 @@ def main() -> None:
             m = re.match(r"-- (Q\d+\..*)", b)
             if not m:
                 continue
-            query = "\n".join(line for line in b.splitlines() if not line.startswith("--")).strip().rstrip(";")
+            query = (
+                "\n".join(line for line in b.splitlines() if not line.startswith("--")).strip().rstrip(";")
+            )
             df = pd.read_sql(text(query), conn)
             out.append(f"## {m.group(1)}\n\n{df.to_string(index=False) if len(df) else '(no rows)'}\n")
             print(f"{m.group(1)[:60]}: {len(df)} rows")

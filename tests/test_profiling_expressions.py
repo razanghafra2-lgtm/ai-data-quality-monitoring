@@ -1,4 +1,5 @@
 """Type inference, date parsing and the sandboxed rule-expression evaluator."""
+
 import pandas as pd
 import pytest
 
@@ -7,14 +8,16 @@ from datapulse.profiling import missing_masks, parse_dates, profile_dataset
 
 
 def test_semantic_type_inference():
-    df = pd.DataFrame({
-        "customer_id": [f"C-{i:04d}" for i in range(50)],
-        "email": [f"user{i}@mail.com" for i in range(50)],
-        "phone": [f"+1-555-{i:03d}-1234" for i in range(50)],
-        "signup_date": [f"2024-01-{(i % 28) + 1:02d}" for i in range(50)],
-        "amount": [str(i * 1.5) for i in range(50)],
-        "tier": ["Gold", "Silver", "Bronze"] * 16 + ["Gold", "Gold"],
-    })
+    df = pd.DataFrame(
+        {
+            "customer_id": [f"C-{i:04d}" for i in range(50)],
+            "email": [f"user{i}@mail.com" for i in range(50)],
+            "phone": [f"+1-555-{i:03d}-1234" for i in range(50)],
+            "signup_date": [f"2024-01-{(i % 28) + 1:02d}" for i in range(50)],
+            "amount": [str(i * 1.5) for i in range(50)],
+            "tier": ["Gold", "Silver", "Bronze"] * 16 + ["Gold", "Gold"],
+        }
+    )
     p = profile_dataset(df)
     types = {c: p.columns[c].semantic_type for c in df.columns}
     assert types["email"] == "email"
@@ -45,15 +48,18 @@ def test_expression_evaluates_rowwise():
     assert referenced_columns("abs(a - b) <= 0.01 and notnull(a)") == {"a", "b"}
 
 
-@pytest.mark.parametrize("expr", [
-    "__import__('os').system('ls')",
-    "a.__class__",
-    "open('x')",
-    "[x for x in a]",
-    "lambda: 1",
-    "a; b",
-    "exec('1')",
-])
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "__import__('os').system('ls')",
+        "a.__class__",
+        "open('x')",
+        "[x for x in a]",
+        "lambda: 1",
+        "a; b",
+        "exec('1')",
+    ],
+)
 def test_unsafe_expressions_rejected(expr):
     with pytest.raises((UnsafeExpressionError, SyntaxError)):
         parse_rule(expr)

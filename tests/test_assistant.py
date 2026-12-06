@@ -1,4 +1,5 @@
 """Assistant: offline grounding, number verification, PII handling, LLM failure fallback."""
+
 import json
 from types import SimpleNamespace
 
@@ -20,8 +21,17 @@ def test_context_contains_no_raw_emails(ctx, configured):
     assert not any(e in blob for e in raw_emails)
 
 
-@pytest.mark.parametrize("q", ["Why is my score low?", "What should I fix first?", "Summarise for management",
-                               "Explain the anomalies", "Tell me about annual_income", "لماذا الدرجة منخفضة؟"])
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Why is my score low?",
+        "What should I fix first?",
+        "Summarise for management",
+        "Explain the anomalies",
+        "Tell me about annual_income",
+        "لماذا الدرجة منخفضة؟",
+    ],
+)
 def test_fallback_answers_are_grounded(ctx, q):
     text = A.FallbackAssistant(ctx).answer(q)
     assert len(text) > 40
@@ -61,8 +71,10 @@ def _assistant_with(ctx, monkeypatch, messages):
 
 
 def test_llm_path_sends_grounded_context_and_verifies(ctx, monkeypatch):
-    resp = SimpleNamespace(stop_reason="end_turn",
-                           content=[SimpleNamespace(type="text", text=f"Score {ctx['overall_score']}; also 8,888,888 rows.")])
+    resp = SimpleNamespace(
+        stop_reason="end_turn",
+        content=[SimpleNamespace(type="text", text=f"Score {ctx['overall_score']}; also 8,888,888 rows.")],
+    )
     msgs = _FakeMessages(resp)
     a = _assistant_with(ctx, monkeypatch, msgs)
     assert a.llm_available

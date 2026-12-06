@@ -32,6 +32,18 @@ The last full run's verbatim output is in `docs/results/test_report.txt`: **117 
 | `scripts/check_sql.py` | Runs every analytics query on the demo database | `docs/results/sql_check.txt` |
 | `scripts/take_screenshots.js` | Drives the running app in Chromium, including a rejected binary upload; fails on console errors | `screenshots/` |
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push to `main` and on every pull request:
+
+| Job | What it does |
+|---|---|
+| `lint` | `ruff check` (pyflakes, pycodestyle, import order, bugbear, pyupgrade, bandit security rules) and `ruff format --check` |
+| `test` | the full pytest suite with coverage on Python 3.11 and 3.13 |
+| `docker` | builds the image, starts it, and waits for the health endpoint |
+
+Two lint rules are switched off after review, with the reason in `pyproject.toml`: `B905` (`zip` over columns of the same DataFrame) and `B023` (closures that are called inside the loop iteration that defines them).
+
 ## Not covered by automated tests
 
 - **The live LLM call.** No API key was available during development, so the request shape is tested against a mock and only the offline path has run end to end. The first live run should check response quality and the grounding warnings.

@@ -35,6 +35,7 @@ Therefore, if any *Critical* issue exists, the band is capped at **Fair** -
 "the data may look clean on average, but it is not fit for use until the critical
 issue is fixed". The numeric score is not altered, so the calculation stays auditable.
 """
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
@@ -98,8 +99,17 @@ def compute(ledger: Ledger, n_critical: int = 0, weights: dict[str, float] | Non
         failed, evaluated = ledger.totals(d)
         assessed = evaluated > 0
         score = round(100.0 * (1 - failed / evaluated), 2) if assessed else None
-        dims[d] = DimensionScore(d, score, failed, evaluated, float(weights.get(d, 0)), 0.0, assessed,
-                                 FORMULAS[d], units=ledger.by_unit(d))
+        dims[d] = DimensionScore(
+            d,
+            score,
+            failed,
+            evaluated,
+            float(weights.get(d, 0)),
+            0.0,
+            assessed,
+            FORMULAS[d],
+            units=ledger.by_unit(d),
+        )
     total_w = sum(ds.weight for ds in dims.values() if ds.assessed and ds.weight > 0)
     overall = None
     explanation: list[str] = []
@@ -113,17 +123,23 @@ def compute(ledger: Ledger, n_critical: int = 0, weights: dict[str, float] | Non
         overall = round(overall, 2)
     for ds in dims.values():
         if ds.assessed:
-            explanation.append(f"{ds.dimension.title()}: {ds.evaluated - ds.failed:,}/{ds.evaluated:,} units passed "
-                               f"→ {ds.score:.2f}; weight {ds.weight:.2f} (effective {ds.effective_weight:.3f}) "
-                               f"→ contributes {ds.contribution:.2f} points.")
+            explanation.append(
+                f"{ds.dimension.title()}: {ds.evaluated - ds.failed:,}/{ds.evaluated:,} units passed "
+                f"→ {ds.score:.2f}; weight {ds.weight:.2f} (effective {ds.effective_weight:.3f}) "
+                f"→ contributes {ds.contribution:.2f} points."
+            )
         else:
-            explanation.append(f"{ds.dimension.title()}: not assessed (no applicable rule or reference data); "
-                               "its weight is redistributed.")
+            explanation.append(
+                f"{ds.dimension.title()}: not assessed (no applicable rule or reference data); "
+                "its weight is redistributed."
+            )
     raw_band = band_for(overall)
     band, gated = raw_band, False
     order = [b for _, b in QUALITY_BANDS]
     if n_critical > 0 and overall is not None and order.index(raw_band) < order.index(GATE_CAP_BAND):
         band, gated = GATE_CAP_BAND, True
-        explanation.append(f"Critical-issue gate: {n_critical} critical issue(s) found, so the band is capped at "
-                           f"'{GATE_CAP_BAND}' although the score alone would be '{raw_band}'.")
+        explanation.append(
+            f"Critical-issue gate: {n_critical} critical issue(s) found, so the band is capped at "
+            f"'{GATE_CAP_BAND}' although the score alone would be '{raw_band}'."
+        )
     return ScoreCard(overall, band, raw_band, gated, dims, weights, explanation)

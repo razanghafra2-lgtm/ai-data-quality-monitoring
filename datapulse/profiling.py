@@ -11,6 +11,7 @@ evidence. Each column ends up with a *semantic type* that later drives which
 validity checks apply. The profiler also builds a ``typed`` frame (numbers as
 float, dates as datetime64) that the checks operate on.
 """
+
 from __future__ import annotations
 
 import re
@@ -20,8 +21,27 @@ import numpy as np
 import pandas as pd
 
 DISGUISED_MISSING = {
-    "na", "n/a", "n.a.", "nan", "null", "none", "nil", "-", "--", "---", "?", "??", "unknown",
-    "not available", "missing", "#n/a", "undefined", "tbd", "empty", "blank", "no data",
+    "na",
+    "n/a",
+    "n.a.",
+    "nan",
+    "null",
+    "none",
+    "nil",
+    "-",
+    "--",
+    "---",
+    "?",
+    "??",
+    "unknown",
+    "not available",
+    "missing",
+    "#n/a",
+    "undefined",
+    "tbd",
+    "empty",
+    "blank",
+    "no data",
 }
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$")
@@ -39,7 +59,11 @@ HINTS = {
 # (family label, regex, strptime format or None if resolved later)
 DATE_FAMILIES: list[tuple[str, re.Pattern, str | None]] = [
     ("YYYY-MM-DD", re.compile(r"^\d{4}-\d{1,2}-\d{1,2}$"), "%Y-%m-%d"),
-    ("YYYY-MM-DD hh:mm", re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$"), "ISO8601"),
+    (
+        "YYYY-MM-DD hh:mm",
+        re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{1,2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$"),
+        "ISO8601",
+    ),
     ("YYYY/MM/DD", re.compile(r"^\d{4}/\d{1,2}/\d{1,2}$"), "%Y/%m/%d"),
     ("NN/NN/YYYY", re.compile(r"^\d{1,2}/\d{1,2}/\d{4}$"), None),
     ("NN-NN-YYYY", re.compile(r"^\d{1,2}-\d{1,2}-\d{4}$"), None),
@@ -74,11 +98,11 @@ def to_numeric(s: pd.Series) -> pd.Series:
 
 @dataclass
 class DateParse:
-    values: pd.Series          # datetime64 (NaT where not parsed)
-    family: pd.Series          # format family label per row (None where not a date pattern)
+    values: pd.Series  # datetime64 (NaT where not parsed)
+    family: pd.Series  # format family label per row (None where not a date pattern)
     dominant: str | None
-    dayfirst: bool | None      # resolution for NN/NN/YYYY families
-    ambiguous: bool            # day/month order could not be determined from the data
+    dayfirst: bool | None  # resolution for NN/NN/YYYY families
+    ambiguous: bool  # day/month order could not be determined from the data
 
 
 def parse_dates(s: pd.Series, dayfirst: bool | None = None) -> DateParse:
@@ -147,7 +171,7 @@ class ColumnProfile:
     key_candidate: bool = False
     pii: bool = False
     type_evidence: dict = field(default_factory=dict)
-    category_counts: dict = field(default_factory=dict)   # top 30 + "__other__" (non-PII only), for drift
+    category_counts: dict = field(default_factory=dict)  # top 30 + "__other__" (non-PII only), for drift
 
     @property
     def missing_pct(self) -> float:
@@ -171,8 +195,12 @@ class DatasetProfile:
     date_parses: dict[str, DateParse] = field(repr=False, default_factory=dict)
 
     def to_dict(self) -> dict:
-        return {"n_rows": self.n_rows, "n_cols": self.n_cols, "memory_mb": self.memory_mb,
-                "columns": {k: v.to_dict() for k, v in self.columns.items()}}
+        return {
+            "n_rows": self.n_rows,
+            "n_cols": self.n_cols,
+            "memory_mb": self.memory_mb,
+            "columns": {k: v.to_dict() for k, v in self.columns.items()},
+        }
 
 
 PII_TYPES = {"email", "phone", "person_name", "national_id"}
@@ -222,8 +250,11 @@ def infer_semantic_type(name: str, s: pd.Series, present_mask: pd.Series) -> tup
     return "text", ev
 
 
-def profile_dataset(df: pd.DataFrame, type_overrides: dict[str, str] | None = None,
-                    date_options: dict[str, bool] | None = None) -> DatasetProfile:
+def profile_dataset(
+    df: pd.DataFrame,
+    type_overrides: dict[str, str] | None = None,
+    date_options: dict[str, bool] | None = None,
+) -> DatasetProfile:
     type_overrides = type_overrides or {}
     date_options = date_options or {}
     columns: dict[str, ColumnProfile] = {}
@@ -240,11 +271,17 @@ def profile_dataset(df: pd.DataFrame, type_overrides: dict[str, str] | None = No
         stripped = vals.str.strip()
         vc = stripped.value_counts()
         cp = ColumnProfile(
-            name=col, semantic_type=stype, n_rows=n, n_missing=int(null.sum()),
-            n_disguised_missing=int(disguised.sum()), n_present=int(present.sum()),
-            n_unique=int(vc.size), unique_ratio=float(vc.size / max(present.sum(), 1)),
+            name=col,
+            semantic_type=stype,
+            n_rows=n,
+            n_missing=int(null.sum()),
+            n_disguised_missing=int(disguised.sum()),
+            n_present=int(present.sum()),
+            n_unique=int(vc.size),
+            unique_ratio=float(vc.size / max(present.sum(), 1)),
             top_values=[(str(k), int(v)) for k, v in vc.head(10).items()],
-            whitespace_count=int((vals != stripped).sum()), pii=stype in PII_TYPES,
+            whitespace_count=int((vals != stripped).sum()),
+            pii=stype in PII_TYPES,
             type_evidence={k: round(v, 4) for k, v in ev.items()},
         )
         if stype in ("categorical", "boolean") and stype not in PII_TYPES:
@@ -255,29 +292,44 @@ def profile_dataset(df: pd.DataFrame, type_overrides: dict[str, str] | None = No
                 cp.category_counts["__other__"] = other
         lens = stripped.str.len()
         if len(lens):
-            cp.text = {"min_len": int(lens.min()), "max_len": int(lens.max()), "mean_len": round(float(lens.mean()), 2)}
+            cp.text = {
+                "min_len": int(lens.min()),
+                "max_len": int(lens.max()),
+                "mean_len": round(float(lens.mean()), 2),
+            }
         if stype in ("integer", "float", "boolean"):
             num = to_numeric(s.where(present))
             typed[col] = num
             ok = num[present].dropna()
             cp.conformity = float(len(ok) / max(present.sum(), 1))
             if len(ok):
-                q = ok.quantile([.01, .05, .25, .5, .75, .95, .99]).to_dict()
+                q = ok.quantile([0.01, 0.05, 0.25, 0.5, 0.75, 0.95, 0.99]).to_dict()
                 cp.numeric = {
-                    "min": float(ok.min()), "max": float(ok.max()), "mean": float(ok.mean()),
-                    "std": float(ok.std(ddof=1)) if len(ok) > 1 else 0.0, "median": float(q[.5]),
-                    "q1": float(q[.25]), "q3": float(q[.75]), "p01": float(q[.01]), "p99": float(q[.99]),
+                    "min": float(ok.min()),
+                    "max": float(ok.max()),
+                    "mean": float(ok.mean()),
+                    "std": float(ok.std(ddof=1)) if len(ok) > 1 else 0.0,
+                    "median": float(q[0.5]),
+                    "q1": float(q[0.25]),
+                    "q3": float(q[0.75]),
+                    "p01": float(q[0.01]),
+                    "p99": float(q[0.99]),
                     "skew": float(ok.skew()) if len(ok) > 2 else 0.0,
                     "kurtosis": float(ok.kurt()) if len(ok) > 3 else 0.0,
-                    "n_negative": int((ok < 0).sum()), "n_zero": int((ok == 0).sum()),
+                    "n_negative": int((ok < 0).sum()),
+                    "n_zero": int((ok == 0).sum()),
                     "deciles": [float(x) for x in ok.quantile(np.linspace(0, 1, 11)).values],
                 }
                 # baseline histogram for drift (PSI): decile edges + the *observed* share per bin.
                 # Observed shares matter for discrete data, where tied deciles break the 10 % assumption.
                 inner = np.unique(np.asarray(cp.numeric["deciles"][1:-1]))
-                counts = np.bincount(np.searchsorted(inner, ok.to_numpy(float), side="right"), minlength=len(inner) + 1)
-                cp.numeric["psi_bins"] = {"edges": [float(e) for e in inner],
-                                          "props": [float(c) for c in counts / counts.sum()]}
+                counts = np.bincount(
+                    np.searchsorted(inner, ok.to_numpy(float), side="right"), minlength=len(inner) + 1
+                )
+                cp.numeric["psi_bins"] = {
+                    "edges": [float(e) for e in inner],
+                    "props": [float(c) for c in counts / counts.sum()],
+                }
         elif stype in ("date", "datetime"):
             dp = parse_dates(s.where(present), dayfirst=date_options.get(col))
             date_parses[col] = dp
@@ -289,7 +341,9 @@ def profile_dataset(df: pd.DataFrame, type_overrides: dict[str, str] | None = No
                 "min": ok.min().date().isoformat() if len(ok) else None,
                 "max": ok.max().date().isoformat() if len(ok) else None,
                 "formats": {str(k): int(v) for k, v in fam.items()},
-                "dominant_format": dp.dominant, "dayfirst": dp.dayfirst, "ambiguous_day_month": dp.ambiguous,
+                "dominant_format": dp.dominant,
+                "dayfirst": dp.dayfirst,
+                "ambiguous_day_month": dp.ambiguous,
             }
         else:
             typed[col] = s.where(present).astype(object).map(lambda v: v.strip() if isinstance(v, str) else v)
@@ -298,9 +352,16 @@ def profile_dataset(df: pd.DataFrame, type_overrides: dict[str, str] | None = No
         cp.key_candidate = (
             stype in ("identifier", "national_id", "email", "integer")
             and bool(HINTS["identifier"].search(col) or stype in ("identifier", "national_id"))
-            and cp.unique_ratio >= 0.95 and cp.n_present >= 0.9 * n
+            and cp.unique_ratio >= 0.95
+            and cp.n_present >= 0.9 * n
         )
         columns[col] = cp
     mem = float(df.memory_usage(deep=True).sum() / 1e6)
-    return DatasetProfile(n_rows=n, n_cols=df.shape[1], memory_mb=round(mem, 2), columns=columns,
-                          typed=typed, date_parses=date_parses)
+    return DatasetProfile(
+        n_rows=n,
+        n_cols=df.shape[1],
+        memory_mb=round(mem, 2),
+        columns=columns,
+        typed=typed,
+        date_parses=date_parses,
+    )

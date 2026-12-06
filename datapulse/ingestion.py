@@ -10,6 +10,7 @@ the *intended* type and count precisely which values do not conform.
 Only truly empty cells are treated as missing at load time; "disguised" missing
 tokens such as ``"N/A"`` or ``"-"`` are detected later by the completeness check.
 """
+
 from __future__ import annotations
 
 import csv
@@ -38,7 +39,7 @@ class LoadedDataset:
     encoding: str | None
     delimiter: str | None
     sheet: str | None = None
-    header_row: int = 0      # 0-based row of the column headers (> 0 when title rows were skipped)
+    header_row: int = 0  # 0-based row of the column headers (> 0 when title rows were skipped)
 
 
 def _decode(data: bytes) -> tuple[str, str]:
@@ -101,12 +102,14 @@ def _title_rows(rows: list[list]) -> int:
     cell while a later row within the first few has at least two. A normal header always
     has two or more names, so ordinary files return 0 and are read exactly as before.
     """
+
     def filled(r):
         return sum(1 for v in r if v is not None and str(v).strip() != "")
+
     k = 0
     while k < min(len(rows) - 1, _HEADER_SCAN_ROWS) and filled(rows[k]) <= 1:
         k += 1
-    return k if k and any(filled(r) >= 2 for r in rows[k:k + 1]) else 0
+    return k if k and any(filled(r) >= 2 for r in rows[k : k + 1]) else 0
 
 
 def load_bytes(filename: str, data: bytes, sheet: str | int | None = 0) -> LoadedDataset:
@@ -118,14 +121,22 @@ def load_bytes(filename: str, data: bytes, sheet: str | int | None = 0) -> Loade
     try:
         if ext == ".csv":
             text, enc = _decode(data)
-            head_lines = text.splitlines()[:_HEADER_SCAN_ROWS + 1]
+            head_lines = text.splitlines()[: _HEADER_SCAN_ROWS + 1]
             delim = _sniff_delimiter(text)
             header_row = _title_rows(list(csv.reader(head_lines, delimiter=delim)))
             if header_row:
-                delim = _sniff_delimiter("\n".join(text.splitlines()[header_row:header_row + 200]))
-            df = pd.read_csv(io.StringIO(text), sep=delim, dtype=str, keep_default_na=False, skiprows=header_row,
-                             na_values=[""], skipinitialspace=False, on_bad_lines="error",
-                             nrows=settings.max_rows + 1)
+                delim = _sniff_delimiter("\n".join(text.splitlines()[header_row : header_row + 200]))
+            df = pd.read_csv(
+                io.StringIO(text),
+                sep=delim,
+                dtype=str,
+                keep_default_na=False,
+                skiprows=header_row,
+                na_values=[""],
+                skipinitialspace=False,
+                on_bad_lines="error",
+                nrows=settings.max_rows + 1,
+            )
             df = df.astype(object).where(df.notna(), None)
         else:
             xls = pd.ExcelFile(io.BytesIO(data), engine="openpyxl")
@@ -134,8 +145,9 @@ def load_bytes(filename: str, data: bytes, sheet: str | int | None = 0) -> Loade
                 raise FileValidationError(f"Sheet '{sheet}' was not found in the workbook.")
             top = xls.parse(sheet_name, header=None, dtype=object, nrows=_HEADER_SCAN_ROWS + 1)
             header_row = _title_rows(top.astype(object).where(top.notna(), None).values.tolist())
-            df = _stringify(xls.parse(sheet_name, dtype=object, skiprows=header_row,
-                                      nrows=settings.max_rows + 1))
+            df = _stringify(
+                xls.parse(sheet_name, dtype=object, skiprows=header_row, nrows=settings.max_rows + 1)
+            )
     except FileValidationError:
         raise
     except pd.errors.EmptyDataError as exc:
@@ -146,21 +158,39 @@ def load_bytes(filename: str, data: bytes, sheet: str | int | None = 0) -> Loade
         ) from exc
     except Exception as exc:  # unexpected parser failure: log type only, not content
         log.error("Failed to parse upload (%s): %s", ext, type(exc).__name__)
-        raise FileValidationError("The file could not be read. Please verify that it is a valid CSV or XLSX.") from exc
+        raise FileValidationError(
+            "The file could not be read. Please verify that it is a valid CSV or XLSX."
+        ) from exc
 
     if len(df) > settings.max_rows:
-        raise FileValidationError(f"The file has more than {settings.max_rows:,} rows, which exceeds the limit.")
+        raise FileValidationError(
+            f"The file has more than {settings.max_rows:,} rows, which exceeds the limit."
+        )
     if df.shape[1] > settings.max_columns:
         raise FileValidationError(f"The file has {df.shape[1]} columns; the limit is {settings.max_columns}.")
     if df.shape[1] == 0 or len(df) == 0:
         raise FileValidationError("The file has a header but no data rows.")
     df = _clean_headers(df).reset_index(drop=True)
     name = safe_filename(filename).rsplit(".", 1)[0]
-    log.info("Loaded dataset rows=%d cols=%d bytes=%d ext=%s header_row=%d", len(df), df.shape[1], len(data), ext,
-             header_row)
-    return LoadedDataset(name=name, filename=safe_filename(filename), df=df, sha256=digest,
-                         size_bytes=len(data), encoding=enc, delimiter=delim, sheet=sheet_name,
-                         header_row=header_row)
+    log.info(
+        "Loaded dataset rows=%d cols=%d bytes=%d ext=%s header_row=%d",
+        len(df),
+        df.shape[1],
+        len(data),
+        ext,
+        header_row,
+    )
+    return LoadedDataset(
+        name=name,
+        filename=safe_filename(filename),
+        df=df,
+        sha256=digest,
+        size_bytes=len(data),
+        encoding=enc,
+        delimiter=delim,
+        sheet=sheet_name,
+        header_row=header_row,
+    )
 
 
 def load_path(path, sheet: str | int | None = 0) -> LoadedDataset:

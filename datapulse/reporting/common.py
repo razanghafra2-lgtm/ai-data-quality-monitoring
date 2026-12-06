@@ -1,4 +1,5 @@
 """Shared report content: the executive narrative is generated from computed results only."""
+
 from __future__ import annotations
 
 from ..engine import AssessmentResult
@@ -17,20 +18,36 @@ def executive_summary(result: AssessmentResult) -> list[str]:
     paras = [
         f"The dataset '{result.dataset_name}' ({result.n_rows:,} records, {result.n_cols} columns) achieved an overall "
         f"data quality score of {sc.overall:.2f} out of 100, rated {sc.band}."
-        + (f" The score alone corresponds to '{sc.raw_band}', but the rating is capped because "
-           f"{sev['Critical']} critical issue(s) make the data unfit for use until resolved." if sc.gated else ""),
+        + (
+            f" The score alone corresponds to '{sc.raw_band}', but the rating is capped because "
+            f"{sev['Critical']} critical issue(s) make the data unfit for use until resolved."
+            if sc.gated
+            else ""
+        ),
         f"{result.clean_record_rate:.2f}% of records have no confirmed quality issue. The assessment produced "
         f"{len(result.issues)} findings: {sev['Critical']} critical, {sev['High']} high, {sev['Medium']} medium and "
         f"{sev['Low']} low; {len(result.issues) - len(scored)} of them are suspected anomalies or informational notes "
         "that do not affect the score.",
-        "The weakest dimensions are " + " and ".join(f"{d.dimension} ({d.score:.2f})" for d in weakest) + "."
-        + (f" {', '.join(n.title() for n in not_assessed)} could not be assessed because no reference data or "
-           "rule was configured; this is reported as 'not assessed', not as a pass." if not_assessed else ""),
+        "The weakest dimensions are "
+        + " and ".join(f"{d.dimension} ({d.score:.2f})" for d in weakest)
+        + "."
+        + (
+            f" {', '.join(n.title() for n in not_assessed)} could not be assessed because no reference data or "
+            "rule was configured; this is reported as 'not assessed', not as a pass."
+            if not_assessed
+            else ""
+        ),
     ]
     if scored:
         top = scored[:3]
-        paras.append("Priority actions: " + "; ".join(
-            f"({n}) {i.title} - {i.affected_count:,} rows ({i.affected_pct:.2f}%)" for n, i in enumerate(top, 1)) + ".")
+        paras.append(
+            "Priority actions: "
+            + "; ".join(
+                f"({n}) {i.title} - {i.affected_count:,} rows ({i.affected_pct:.2f}%)"
+                for n, i in enumerate(top, 1)
+            )
+            + "."
+        )
     return paras
 
 

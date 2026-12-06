@@ -1,6 +1,7 @@
 """Cleaning never mutates the original and measurably improves quality."""
-import pytest
+
 import pandas as pd
+import pytest
 
 from datapulse.cleaning import FLAG_COL, CleaningOp, apply_plan, suggest_plan
 from datapulse.engine import assess
@@ -20,8 +21,17 @@ def test_cleaning_improves_score_and_removes_exact_duplicates(configured):
     cleaned, _ = apply_plan(ds.df, suggest_plan(res), res)
     data_cols = [c for c in cleaned.columns if c != FLAG_COL]
     assert not cleaned[data_cols].duplicated().any()
-    res2 = assess(cleaned[data_cols], "customers", res.rules, {"countries": __import__(
-        "datapulse.catalog", fromlist=["load_reference"]).load_reference("countries")}, enable_ml=False)
+    res2 = assess(
+        cleaned[data_cols],
+        "customers",
+        res.rules,
+        {
+            "countries": __import__("datapulse.catalog", fromlist=["load_reference"]).load_reference(
+                "countries"
+            )
+        },
+        enable_ml=False,
+    )
     assert res2.scorecard.overall > res.scorecard.overall
     assert res2.clean_record_rate > res.clean_record_rate
 

@@ -1,0 +1,29 @@
+[project]
+name = "datapulse"
+version = "1.0.0"
+description = "AI-powered data quality monitoring platform: profiling, six-dimension scoring, anomaly detection, cleaning and a grounded assistant."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["data", "reports", "storage"]
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle errors, import order, bugbear, pyupgrade, bandit-style security checks
+select = ["F", "E", "I", "B", "UP", "S"]
+ignore = [
+    "E501",   # long lines are left to the formatter
+    "S101",   # assert is fine in tests
+    "B905",   # zip() over columns of one DataFrame: lengths are equal by construction
+    "B023",   # closures here are called inside the loop iteration that defines them (reviewed)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"scripts/**" = ["S603", "S607"]
+
+[tool.coverage.run]
+source = ["datapulse"]

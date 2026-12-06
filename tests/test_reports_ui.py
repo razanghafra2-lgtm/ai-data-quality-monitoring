@@ -1,4 +1,5 @@
 """Report generation and an end-to-end UI smoke test."""
+
 import io
 from pathlib import Path
 
@@ -43,15 +44,17 @@ def test_excel_report_neutralises_formulas():
 
 
 def test_streamlit_app_smoke(monkeypatch, tmp_path):
-    from streamlit.testing.v1 import AppTest
-
     import dataclasses
+
+    from streamlit.testing.v1 import AppTest
 
     from datapulse.config import settings
     from datapulse.storage import repository
 
     # isolate the UI test from the real database
-    monkeypatch.setattr(repository, "settings", dataclasses.replace(settings, database_url=f"sqlite:///{tmp_path / 'ui.db'}"))
+    monkeypatch.setattr(
+        repository, "settings", dataclasses.replace(settings, database_url=f"sqlite:///{tmp_path / 'ui.db'}")
+    )
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
     at.query_params["demo"] = "employees"
     at.run()
@@ -66,6 +69,6 @@ def test_pdf_shapes_arabic_text():
 
     out = _shape("Missing values in 'زمن المعالجة'")
     assert out.startswith("Missing values in '")
-    assert "زمن" not in out          # raw isolated letters replaced ...
+    assert "زمن" not in out  # raw isolated letters replaced ...
     assert any("ﹰ" <= ch <= "﻿" for ch in out)  # ... by joined presentation forms
     assert _shape("plain English") == "plain English"

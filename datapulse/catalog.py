@@ -1,4 +1,5 @@
 """Catalogue of the bundled demo datasets, their rule files and reference data."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -24,15 +25,32 @@ class SampleDataset:
 
 
 SAMPLES: dict[str, SampleDataset] = {
-    "customers": SampleDataset("customers", "Customer master (CRM)", "raw/customers.csv",
-                               "5,100 customer records with contact details, segments and income.", ("countries",)),
-    "sales_transactions": SampleDataset("sales_transactions", "Sales transactions", "raw/sales_transactions.csv",
-                                        "20,300 order lines linked to customers and products.",
-                                        ("customer_master", "product_master")),
-    "employees": SampleDataset("employees", "Employee records (HR)", "raw/employees.xlsx",
-                               "1,212 employees with hierarchy, salary and employment dates."),
-    "product_inventory": SampleDataset("product_inventory", "Product inventory", "raw/product_inventory.xlsx",
-                                       "500 products with pricing, stock and restock dates."),
+    "customers": SampleDataset(
+        "customers",
+        "Customer master (CRM)",
+        "raw/customers.csv",
+        "5,100 customer records with contact details, segments and income.",
+        ("countries",),
+    ),
+    "sales_transactions": SampleDataset(
+        "sales_transactions",
+        "Sales transactions",
+        "raw/sales_transactions.csv",
+        "20,300 order lines linked to customers and products.",
+        ("customer_master", "product_master"),
+    ),
+    "employees": SampleDataset(
+        "employees",
+        "Employee records (HR)",
+        "raw/employees.xlsx",
+        "1,212 employees with hierarchy, salary and employment dates.",
+    ),
+    "product_inventory": SampleDataset(
+        "product_inventory",
+        "Product inventory",
+        "raw/product_inventory.xlsx",
+        "500 products with pricing, stock and restock dates.",
+    ),
 }
 REFERENCE_FILES = {
     "countries": "reference/countries.csv",

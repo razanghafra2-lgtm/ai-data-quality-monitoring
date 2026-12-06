@@ -4,6 +4,7 @@ Logs record *what happened* (events, sizes, timings, errors) but never cell valu
 column samples, or secrets. A redaction filter masks anything that looks like an
 API key or an e-mail address as a defence in depth.
 """
+
 from __future__ import annotations
 
 import logging

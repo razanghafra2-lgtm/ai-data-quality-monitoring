@@ -1,5 +1,7 @@
 # DataPulse — AI-Powered Data Quality Monitoring Platform
 
+[![CI](https://github.com/razanghafra2-lgtm/ai-data-quality-monitoring/actions/workflows/ci.yml/badge.svg)](https://github.com/razanghafra2-lgtm/ai-data-quality-monitoring/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 DataPulse checks a CSV or Excel dataset against six data-quality dimensions. It gives a transparent 0–100 score, explains every issue it finds, suggests safe cleaning steps and lets you review them before they run, tracks quality over time, and answers questions in English or Arabic through an assistant that only uses the computed results.
 
 ![Executive dashboard](screenshots/02_executive_dashboard.png)
@@ -41,15 +43,33 @@ streamlit run app.py               # http://localhost:8501
 
 The app opens with four sample business datasets (customers, sales, employees, inventory). Start one directly with `http://localhost:8501/?demo=customers`.
 
+**With Docker.**
+
+```bash
+docker build -t datapulse .
+docker run -p 8501:8501 -e ANTHROPIC_API_KEY datapulse    # the key is optional
+```
+
+The image runs as a non-root user and has a health check on `/_stcore/health`. Add `-v datapulse-data:/app/storage` to keep the history between runs.
+
 **Optional AI assistant.** Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. Without a key, the assistant runs in offline mode and still answers from the computed results. The key is never written to disk, the database or the logs.
 
 **PostgreSQL.** Set `DATAPULSE_DATABASE_URL=postgresql+psycopg://user:pass@host/db` and install the `psycopg` driver. The tables are created on first run. DDL for both databases is in `docs/sql/`.
+
+## Deploy on Streamlit Community Cloud
+
+1. Sign in at share.streamlit.io with GitHub and choose **Create app**.
+2. Pick this repository, branch `main`, main file `app.py`. Under *Advanced settings*, choose Python 3.13.
+3. Optional: under *Secrets*, add `ANTHROPIC_API_KEY = "..."`. Top-level secrets are exposed as environment variables, which is where DataPulse reads them.
+
+`packages.txt` installs the DejaVu fonts the PDF report needs for Arabic. The SQLite history is reset whenever the app restarts, which is fine for a demo.
 
 ## Development
 
 ```bash
 pip install -r requirements-dev.txt
 pytest                                   # 117 tests, ~50 s
+ruff check . && ruff format --check .   # lint + formatting (also run in CI)
 python scripts/evaluate_detection.py     # precision/recall vs. injected ground truth
 python scripts/benchmark.py 100000 1000000
 python scripts/build_sample_reports.py   # regenerate reports/samples/

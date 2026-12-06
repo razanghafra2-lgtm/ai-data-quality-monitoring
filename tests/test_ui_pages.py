@@ -1,11 +1,22 @@
 """Render every page of the app headlessly (Streamlit AppTest) and click the main buttons."""
+
 import dataclasses
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
-PAGES = ["page_sources", "page_dashboard", "page_profile", "page_issues", "page_rules", "page_cleaning",
-         "page_assistant", "page_reports", "page_history", "page_methodology"]
+PAGES = [
+    "page_sources",
+    "page_dashboard",
+    "page_profile",
+    "page_issues",
+    "page_rules",
+    "page_cleaning",
+    "page_assistant",
+    "page_reports",
+    "page_history",
+    "page_methodology",
+]
 
 
 def _script(page: str, lang: str = "en"):
@@ -26,8 +37,9 @@ def isolated_db(monkeypatch, tmp_path):
     from datapulse.config import settings
     from datapulse.storage import repository
 
-    monkeypatch.setattr(repository, "settings",
-                        dataclasses.replace(settings, database_url=f"sqlite:///{tmp_path / 'ui.db'}"))
+    monkeypatch.setattr(
+        repository, "settings", dataclasses.replace(settings, database_url=f"sqlite:///{tmp_path / 'ui.db'}")
+    )
 
 
 def _run(page, lang="en"):

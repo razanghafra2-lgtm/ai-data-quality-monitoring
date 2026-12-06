@@ -17,6 +17,7 @@ else (attribute access, subscripts, lambdas, imports, dunder names) raises
 Evaluation is vectorised: names resolve to whole pandas Series, so a rule over a
 million rows costs a handful of NumPy operations rather than a Python loop.
 """
+
 from __future__ import annotations
 
 import ast
@@ -60,9 +61,24 @@ def parse_rule(expr: str) -> ast.Expression:
         tree = ast.parse(expr, mode="eval")
     except SyntaxError as exc:
         raise UnsafeExpressionError(f"Invalid syntax: {exc.msg}") from exc
-    allowed = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.Call, ast.Name,
-               ast.Constant, ast.Load, ast.And, ast.Or, ast.Not, ast.USub, ast.UAdd,
-               *_BINOPS.keys(), *_CMPOPS.keys())
+    allowed = (
+        ast.Expression,
+        ast.BinOp,
+        ast.UnaryOp,
+        ast.BoolOp,
+        ast.Compare,
+        ast.Call,
+        ast.Name,
+        ast.Constant,
+        ast.Load,
+        ast.And,
+        ast.Or,
+        ast.Not,
+        ast.USub,
+        ast.UAdd,
+        *_BINOPS.keys(),
+        *_CMPOPS.keys(),
+    )
     for node in ast.walk(tree):
         if not isinstance(node, allowed):
             raise UnsafeExpressionError(f"'{type(node).__name__}' is not allowed in rules.")

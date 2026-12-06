@@ -8,6 +8,7 @@ Threats addressed
 * Zip bombs disguised as .xlsx                    -> uncompressed-size limit
 * CSV/Excel formula injection in exported files   -> ``neutralize_formulas``
 """
+
 from __future__ import annotations
 
 import io

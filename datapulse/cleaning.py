@@ -18,10 +18,11 @@ Operation phases (applied in this order so row positions stay valid):
     3 impute      - fill originally-missing values
     4 de-duplicate - row removal (positions no longer matter afterwards)
 """
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 import pandas as pd
@@ -30,9 +31,21 @@ from .engine import AssessmentResult
 from .profiling import missing_masks, parse_dates, to_numeric
 
 FLAG_COL = "_dq_flags"
-PHASE = {"normalize_missing": 1, "trim": 1, "map_categories": 1, "standardize_dates": 1, "standardize_format": 1,
-         "coerce_types": 2, "replace_sentinels": 2, "quarantine": 2, "flag_rows": 2, "flag_outliers": 2,
-         "impute": 3, "drop_duplicates": 4, "dedupe_key": 4}
+PHASE = {
+    "normalize_missing": 1,
+    "trim": 1,
+    "map_categories": 1,
+    "standardize_dates": 1,
+    "standardize_format": 1,
+    "coerce_types": 2,
+    "replace_sentinels": 2,
+    "quarantine": 2,
+    "flag_rows": 2,
+    "flag_outliers": 2,
+    "impute": 3,
+    "drop_duplicates": 4,
+    "dedupe_key": 4,
+}
 LABELS = {
     "normalize_missing": "Convert placeholder tokens (N/A, -, null…) to empty",
     "trim": "Trim leading/trailing spaces",
@@ -58,7 +71,7 @@ class CleaningOp:
     reason: str = ""
     enabled: bool = True
     requires_review: bool = False
-    rows: list[int] = field(default_factory=list)   # target rows (positions in the original frame)
+    rows: list[int] = field(default_factory=list)  # target rows (positions in the original frame)
 
     @property
     def label(self) -> str:
@@ -107,23 +120,57 @@ def suggest_plan(result: AssessmentResult) -> list[CleaningOp]:
         elif iss.check == "whitespace":
             add(CleaningOp("trim", c, reason=iss.title))
         elif iss.check == "category_variants":
-            mapping = {k: v for k, v in iss.evidence.get("variants", iss.evidence.get("suggested_mapping", {})).items() if v}
+            mapping = {
+                k: v
+                for k, v in iss.evidence.get("variants", iss.evidence.get("suggested_mapping", {})).items()
+                if v
+            }
             add(CleaningOp("map_categories", c, {"mapping": mapping}, reason=iss.title))
         elif iss.check == "invalid_domain":
-            mapping = {k: v.split(" (")[0] for k, v in iss.evidence.get("suggested_mapping", {}).items()
-                       if "alias" in v or "closest" in v}
+            mapping = {
+                k: v.split(" (")[0]
+                for k, v in iss.evidence.get("suggested_mapping", {}).items()
+                if "alias" in v or "closest" in v
+            }
             if mapping:
-                add(CleaningOp("map_categories", c, {"mapping": mapping}, reason=iss.title, requires_review=True,
-                               enabled="alias" in " ".join(iss.evidence.get("suggested_mapping", {}).values())))
+                add(
+                    CleaningOp(
+                        "map_categories",
+                        c,
+                        {"mapping": mapping},
+                        reason=iss.title,
+                        requires_review=True,
+                        enabled="alias" in " ".join(iss.evidence.get("suggested_mapping", {}).values()),
+                    )
+                )
         elif iss.check == "suspected_typo":
-            add(CleaningOp("map_categories", c, {"mapping": iss.evidence.get("suggested_mapping", {})},
-                           reason=iss.title, requires_review=True, enabled=False))
+            add(
+                CleaningOp(
+                    "map_categories",
+                    c,
+                    {"mapping": iss.evidence.get("suggested_mapping", {})},
+                    reason=iss.title,
+                    requires_review=True,
+                    enabled=False,
+                )
+            )
         elif iss.check == "mixed_date_format":
             dp = result.profile.date_parses.get(c)
-            add(CleaningOp("standardize_dates", c, {"dayfirst": bool(dp.dayfirst) if dp else False},
-                           reason=iss.title, requires_review=iss.needs_business_context))
+            add(
+                CleaningOp(
+                    "standardize_dates",
+                    c,
+                    {"dayfirst": bool(dp.dayfirst) if dp else False},
+                    reason=iss.title,
+                    requires_review=iss.needs_business_context,
+                )
+            )
         elif iss.check == "invalid_format" and st == "email":
-            add(CleaningOp("standardize_format", c, {"kind": "email"}, reason="Lower-case and trim e-mail addresses"))
+            add(
+                CleaningOp(
+                    "standardize_format", c, {"kind": "email"}, reason="Lower-case and trim e-mail addresses"
+                )
+            )
             add(CleaningOp("quarantine", c, reason=iss.title, rows=rows))
         elif iss.check == "invalid_format" and st == "phone":
             add(CleaningOp("standardize_format", c, {"kind": "phone"}, reason="Normalise phone separators"))
@@ -131,8 +178,14 @@ def suggest_plan(result: AssessmentResult) -> list[CleaningOp]:
         elif iss.check in ("invalid_format", "out_of_range", "future_date", "invalid_type"):
             add(CleaningOp("quarantine", c, reason=iss.title, rows=rows))
         elif iss.check == "sentinel_value":
-            add(CleaningOp("replace_sentinels", c, {"values": [float(v) for v in iss.evidence.get("sentinels", {})]},
-                           reason=iss.title))
+            add(
+                CleaningOp(
+                    "replace_sentinels",
+                    c,
+                    {"values": [float(v) for v in iss.evidence.get("sentinels", {})]},
+                    reason=iss.title,
+                )
+            )
         elif iss.check == "outlier_univariate":
             add(CleaningOp("flag_outliers", c, reason=iss.title, rows=rows))
         elif iss.check in ("rule_violation", "referential_integrity", "reference_mismatch", "stale_record"):
@@ -140,13 +193,28 @@ def suggest_plan(result: AssessmentResult) -> list[CleaningOp]:
         elif iss.check == "duplicate_rows":
             add(CleaningOp("drop_duplicates", None, reason=iss.title))
         elif iss.check == "duplicate_key":
-            add(CleaningOp("dedupe_key", c, {"keep": "most_complete"}, reason=iss.title, requires_review=True,
-                           enabled=False))
+            add(
+                CleaningOp(
+                    "dedupe_key",
+                    c,
+                    {"keep": "most_complete"},
+                    reason=iss.title,
+                    requires_review=True,
+                    enabled=False,
+                )
+            )
         elif iss.check == "missing_values" and c in cols:
             strat = _impute_strategy(result, c)
             if strat:
-                add(CleaningOp("impute", c, {"strategy": strat[0]}, reason=f"{iss.title} — {strat[1]}",
-                               enabled=strat[0] != "constant"))
+                add(
+                    CleaningOp(
+                        "impute",
+                        c,
+                        {"strategy": strat[0]},
+                        reason=f"{iss.title} — {strat[1]}",
+                        enabled=strat[0] != "constant",
+                    )
+                )
     plan.sort(key=lambda o: PHASE[o.op])
     return plan
 
@@ -155,7 +223,16 @@ def _impute_strategy(result: AssessmentResult, col: str) -> tuple[str, str] | No
     """Recommend an imputation method, or None when imputing would be inappropriate."""
     cp = result.profile.columns[col]
     rule = result.rules.columns.get(col)
-    if cp.semantic_type in ("identifier", "email", "phone", "person_name", "national_id", "date", "datetime", "text"):
+    if cp.semantic_type in (
+        "identifier",
+        "email",
+        "phone",
+        "person_name",
+        "national_id",
+        "date",
+        "datetime",
+        "text",
+    ):
         return None  # fabricated identities/dates are worse than an honest blank
     if rule is not None and (rule.unique or col in result.rules.primary_key):
         return None
@@ -163,12 +240,18 @@ def _impute_strategy(result: AssessmentResult, col: str) -> tuple[str, str] | No
         return None  # too much to impute credibly; fix at source or drop the column
     if cp.semantic_type in ("integer", "float"):
         skew = abs(cp.numeric.get("skew", 0))
-        return ("median", f"median, robust because skewness is {skew:.1f}") if skew > 1 else \
-               ("mean", f"mean, distribution is roughly symmetric (skew {skew:.1f})")
+        return (
+            ("median", f"median, robust because skewness is {skew:.1f}")
+            if skew > 1
+            else ("mean", f"mean, distribution is roughly symmetric (skew {skew:.1f})")
+        )
     if cp.semantic_type in ("categorical", "boolean"):
         top_share = cp.top_values[0][1] / max(cp.n_present, 1) if cp.top_values else 0
-        return ("mode", f"most frequent value covers {top_share:.0%}") if top_share >= 0.5 else \
-               ("constant", "no dominant value, so an explicit 'Unknown' label is safer than the mode")
+        return (
+            ("mode", f"most frequent value covers {top_share:.0%}")
+            if top_share >= 0.5
+            else ("constant", "no dominant value, so an explicit 'Unknown' label is safer than the mode")
+        )
     return None
 
 
@@ -181,8 +264,9 @@ def _add_flag(df: pd.DataFrame, rows, flag: str) -> int:
     return len(rows)
 
 
-def apply_plan(raw: pd.DataFrame, ops: list[CleaningOp], result: AssessmentResult,
-               sample_size: int = 8) -> tuple[pd.DataFrame, list[OpResult]]:
+def apply_plan(
+    raw: pd.DataFrame, ops: list[CleaningOp], result: AssessmentResult, sample_size: int = 8
+) -> tuple[pd.DataFrame, list[OpResult]]:
     """Apply enabled operations to a *copy* of ``raw``. ``raw`` is never modified."""
     original = raw
     df = raw.copy(deep=True)
@@ -209,6 +293,7 @@ def apply_plan(raw: pd.DataFrame, ops: list[CleaningOp], result: AssessmentResul
             if o.params.get("kind") == "email":
                 df[c] = df[c].map(lambda v: v.strip().lower() if isinstance(v, str) else v)
             elif o.params.get("kind") == "phone":
+
                 def norm_phone(v):
                     if not isinstance(v, str):
                         return v
@@ -216,6 +301,7 @@ def apply_plan(raw: pd.DataFrame, ops: list[CleaningOp], result: AssessmentResul
                     if 10 <= len(digits) <= 15 and v.strip().startswith("+"):
                         return "+" + digits
                     return v.strip()
+
                 df[c] = df[c].map(norm_phone)
         elif o.op == "quarantine":
             rows = [r for r in o.rows if r in df.index]
@@ -266,8 +352,13 @@ def apply_plan(raw: pd.DataFrame, ops: list[CleaningOp], result: AssessmentResul
             changed &= before.index.isin(df.index)
             res.cells_changed = int(changed.sum())
             for idx in list(before.index[changed])[:sample_size]:
-                res.samples.append({"row": int(idx), "before": None if pd.isna(before[idx]) else str(before[idx]),
-                                    "after": None if pd.isna(after[idx]) else str(after[idx])})
+                res.samples.append(
+                    {
+                        "row": int(idx),
+                        "before": None if pd.isna(before[idx]) else str(before[idx]),
+                        "after": None if pd.isna(after[idx]) else str(after[idx]),
+                    }
+                )
         log.append(res)
     df = df.reset_index(drop=True)
     if df[FLAG_COL].isna().all():
@@ -276,10 +367,20 @@ def apply_plan(raw: pd.DataFrame, ops: list[CleaningOp], result: AssessmentResul
 
 
 def log_frame(log: list[OpResult]) -> pd.DataFrame:
-    return pd.DataFrame([{"step": r.step, "operation": r.op, "column": r.column, "description": r.description,
-                          "cells_changed": r.cells_changed, "rows_removed": r.rows_removed,
-                          "rows_flagged": r.rows_flagged,
-                          "parameters": ", ".join(f"{k}={v}" for k, v in r.params.items() if k != "mapping")
-                          + (f"mapping={len(r.params['mapping'])} labels" if "mapping" in r.params else ""),
-                          "applied_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-                         for r in log])
+    return pd.DataFrame(
+        [
+            {
+                "step": r.step,
+                "operation": r.op,
+                "column": r.column,
+                "description": r.description,
+                "cells_changed": r.cells_changed,
+                "rows_removed": r.rows_removed,
+                "rows_flagged": r.rows_flagged,
+                "parameters": ", ".join(f"{k}={v}" for k, v in r.params.items() if k != "mapping")
+                + (f"mapping={len(r.params['mapping'])} labels" if "mapping" in r.params else ""),
+                "applied_at": datetime.now(UTC).isoformat(timespec="seconds"),
+            }
+            for r in log
+        ]
+    )

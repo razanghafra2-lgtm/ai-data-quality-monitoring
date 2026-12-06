@@ -1,4 +1,5 @@
 """File handling: validation, decoding, delimiter detection, formula neutralisation."""
+
 import io
 import zipfile
 
@@ -25,6 +26,7 @@ def _limit(monkeypatch, **kw):
     import dataclasses
 
     from datapulse import security
+
     monkeypatch.setattr(security, "settings", dataclasses.replace(settings, **kw))
 
 
@@ -64,32 +66,58 @@ def test_rejects_zip_bomb(monkeypatch):
         validate_upload("x.xlsx", data)
 
 
-@pytest.mark.parametrize("raw,expected", [
-    ("../../etc/passwd", "passwd"),
-    ("C:\\Users\\me\\data.csv", "data.csv"),
-    (".hidden.csv", "hidden.csv"),
-    ("my file (1).csv", "my_file_1_.csv"),
-    ("", "dataset"),
-])
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("../../etc/passwd", "passwd"),
+        ("C:\\Users\\me\\data.csv", "data.csv"),
+        (".hidden.csv", "hidden.csv"),
+        ("my file (1).csv", "my_file_1_.csv"),
+        ("", "dataset"),
+    ],
+)
 def test_safe_filename(raw, expected):
     assert safe_filename(raw) == expected
 
 
 def test_formula_neutralisation_keeps_numbers():
-    df = pd.DataFrame({"a": ["=HYPERLINK(\"x\")", "+cmd|' /C calc'!A0", "@SUM(A1)", "normal", "-5",
-                             "+1-715-555-6397", "-12.50", "\t=1+1", "-2+3+cmd|x"], "n": [1, -2, 3, 4, 5, 6, 7, 8, 9]})
+    df = pd.DataFrame(
+        {
+            "a": [
+                '=HYPERLINK("x")',
+                "+cmd|' /C calc'!A0",
+                "@SUM(A1)",
+                "normal",
+                "-5",
+                "+1-715-555-6397",
+                "-12.50",
+                "\t=1+1",
+                "-2+3+cmd|x",
+            ],
+            "n": [1, -2, 3, 4, 5, 6, 7, 8, 9],
+        }
+    )
     out = neutralize_formulas(df)
-    assert out["a"].tolist() == ["'=HYPERLINK(\"x\")", "'+cmd|' /C calc'!A0", "'@SUM(A1)", "normal", "-5",
-                                 "+1-715-555-6397", "-12.50", "'\t=1+1", "'-2+3+cmd|x"]
+    assert out["a"].tolist() == [
+        '\'=HYPERLINK("x")',
+        "'+cmd|' /C calc'!A0",
+        "'@SUM(A1)",
+        "normal",
+        "-5",
+        "+1-715-555-6397",
+        "-12.50",
+        "'\t=1+1",
+        "'-2+3+cmd|x",
+    ]
     assert out["n"].tolist() == [1, -2, 3, 4, 5, 6, 7, 8, 9]
-    assert df["a"][0] == "=HYPERLINK(\"x\")"  # input untouched
+    assert df["a"][0] == '=HYPERLINK("x")'  # input untouched
 
 
 def test_csv_loaded_as_raw_text_preserves_defects():
     data = b"id,amount,date\n001,1.50,2024-01-02\n002, 3 ,02/01/2024\n"
     ds = load_bytes("t.csv", data)
-    assert ds.df["id"].tolist() == ["001", "002"]          # leading zeros kept
-    assert ds.df["amount"].tolist()[1] == " 3 "             # whitespace kept
+    assert ds.df["id"].tolist() == ["001", "002"]  # leading zeros kept
+    assert ds.df["amount"].tolist()[1] == " 3 "  # whitespace kept
     assert ds.sha256 and ds.size_bytes == len(data)
 
 

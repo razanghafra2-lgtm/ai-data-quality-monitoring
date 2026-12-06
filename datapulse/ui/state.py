@@ -1,5 +1,6 @@
 """Session state helpers. Everything user-specific lives in ``st.session_state`` (per browser
 session), and everything persisted is keyed by the session's workspace id."""
+
 from __future__ import annotations
 
 import uuid
@@ -46,8 +47,17 @@ def workspace_id() -> str:
     return DEMO_WORKSPACE if st.session_state.ws_mode == "demo" else st.session_state.ws_private
 
 
-def set_dataset(name: str, filename: str, sha256: str, size: int, df: pd.DataFrame, source: str,
-                rules: RuleSet | None, refs: dict, rules_yaml: str = "") -> None:
+def set_dataset(
+    name: str,
+    filename: str,
+    sha256: str,
+    size: int,
+    df: pd.DataFrame,
+    source: str,
+    rules: RuleSet | None,
+    refs: dict,
+    rules_yaml: str = "",
+) -> None:
     ss = st.session_state
     ss.ds = {"name": name, "filename": filename, "sha256": sha256, "size": size, "df": df, "source": source}
     ss.user_rules = rules
@@ -66,7 +76,9 @@ def run_assessment(label: str = "original") -> None:
     result = assess(ds["df"], ds["name"], ss.user_rules, ss.refs, weights=ss.weights, previous_columns=prev)
     ss.result = result
     try:
-        ss.assessment_id = repo.save_assessment(result, ws, ds["filename"], ds["sha256"], ds["size"], label=label)
+        ss.assessment_id = repo.save_assessment(
+            result, ws, ds["filename"], ds["sha256"], ds["size"], label=label
+        )
     except Exception as exc:  # persistence must not block analysis
         log.error("Could not persist assessment: %s", type(exc).__name__)
         ss.assessment_id = None

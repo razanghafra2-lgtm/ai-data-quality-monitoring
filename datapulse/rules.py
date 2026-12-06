@@ -10,6 +10,7 @@ Every rule records its ``source`` so reports can state whether a finding came fr
 automatic detection or from business configuration. This is how the platform
 separates "detectable from the data alone" from "requires business context".
 """
+
 from __future__ import annotations
 
 import re
@@ -21,18 +22,20 @@ import yaml
 from .expressions import UnsafeExpressionError, parse_rule
 from .profiling import HINTS, DatasetProfile
 
-NON_NEGATIVE_HINT = re.compile(r"qty|quantity|price|cost|amount|salary|income|revenue|age$|stock|count|total",
-                               re.I)
-NO_FUTURE_HINT = re.compile(r"birth|dob|signup|created|hire|order|registered|joined|restock|updated|transaction",
-                            re.I)
+NON_NEGATIVE_HINT = re.compile(
+    r"qty|quantity|price|cost|amount|salary|income|revenue|age$|stock|count|total", re.I
+)
+NO_FUTURE_HINT = re.compile(
+    r"birth|dob|signup|created|hire|order|registered|joined|restock|updated|transaction", re.I
+)
 
 
 @dataclass
 class ColumnRule:
     column: str
-    type: str | None = None                 # integer|float|date|email|phone|string|categorical|identifier
-    required: bool = False                  # missing values count as completeness failures (default for all)
-    optional: bool = False                  # nulls are expected (e.g. termination_date) -> not penalised
+    type: str | None = None  # integer|float|date|email|phone|string|categorical|identifier
+    required: bool = False  # missing values count as completeness failures (default for all)
+    optional: bool = False  # nulls are expected (e.g. termination_date) -> not penalised
     unique: bool = False
     unique_case_insensitive: bool = False
     pattern: str | None = None
@@ -42,10 +45,10 @@ class ColumnRule:
     max_date: str | None = None
     no_future: bool = False
     allowed_values: list[str] | None = None
-    reference: dict | None = None           # {"dataset": name, "column": col} -> domain / FK check
-    reference_kind: str = "foreign_key"     # foreign_key (consistency) | domain (validity)
+    reference: dict | None = None  # {"dataset": name, "column": col} -> domain / FK check
+    reference_kind: str = "foreign_key"  # foreign_key (consistency) | domain (validity)
     dayfirst: bool | None = None
-    criticality: str = "medium"             # high | medium | low
+    criticality: str = "medium"  # high | medium | low
     source: str = "auto"
     notes: str = ""
 
@@ -63,13 +66,14 @@ class RowRule:
 @dataclass
 class AccuracyRule:
     """Compare a column with a trusted reference value looked up by key."""
+
     name: str
     column: str
     key: str
     reference_dataset: str
     reference_key: str
     reference_column: str
-    tolerance: float = 0.0          # absolute tolerance for numbers
+    tolerance: float = 0.0  # absolute tolerance for numbers
     relative_tolerance: float = 0.0
     criticality: str = "high"
     source: str = "user"
@@ -79,12 +83,20 @@ class AccuracyRule:
 class FreshnessRule:
     column: str
     max_age_days: int
-    as_of: str | None = None        # ISO date; None = today
+    as_of: str | None = None  # ISO date; None = today
     source: str = "user"
 
 
-_TOP_LEVEL_KEYS = {"dataset", "as_of", "primary_key", "columns", "row_rules", "accuracy_rules", "freshness",
-                   "disable_auto"}
+_TOP_LEVEL_KEYS = {
+    "dataset",
+    "as_of",
+    "primary_key",
+    "columns",
+    "row_rules",
+    "accuracy_rules",
+    "freshness",
+    "disable_auto",
+}
 
 
 @dataclass
@@ -101,10 +113,17 @@ class RuleSet:
     # ---------------------------------------------------------------- I/O ---
     def to_dict(self) -> dict:
         return {
-            "dataset": self.dataset, "as_of": self.as_of, "primary_key": self.primary_key,
-            "columns": {k: {kk: vv for kk, vv in asdict(v).items()
-                            if vv not in (None, False, "", []) and kk != "column"}
-                        for k, v in self.columns.items()},
+            "dataset": self.dataset,
+            "as_of": self.as_of,
+            "primary_key": self.primary_key,
+            "columns": {
+                k: {
+                    kk: vv
+                    for kk, vv in asdict(v).items()
+                    if vv not in (None, False, "", []) and kk != "column"
+                }
+                for k, v in self.columns.items()
+            },
             "row_rules": [asdict(r) for r in self.row_rules],
             "accuracy_rules": [asdict(r) for r in self.accuracy_rules],
             "freshness": [asdict(r) for r in self.freshness],
@@ -114,16 +133,22 @@ class RuleSet:
         return yaml.safe_dump(self.to_dict(), sort_keys=False, allow_unicode=True)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "RuleSet":
+    def from_dict(cls, d: dict) -> RuleSet:
         d = d or {}
         if not isinstance(d, dict):
             raise ValueError("A rules file must be a YAML mapping (key: value).")
         unknown = set(d) - _TOP_LEVEL_KEYS
         if unknown:  # a typo must not silently switch a rule off
-            raise ValueError(f"Unknown rules section(s): {', '.join(sorted(unknown))}. "
-                             f"Allowed: {', '.join(sorted(_TOP_LEVEL_KEYS))}.")
-        rs = cls(dataset=d.get("dataset", "dataset"), primary_key=list(d.get("primary_key") or []),
-                 as_of=d.get("as_of"), disable_auto=bool(d.get("disable_auto", False)))
+            raise ValueError(
+                f"Unknown rules section(s): {', '.join(sorted(unknown))}. "
+                f"Allowed: {', '.join(sorted(_TOP_LEVEL_KEYS))}."
+            )
+        rs = cls(
+            dataset=d.get("dataset", "dataset"),
+            primary_key=list(d.get("primary_key") or []),
+            as_of=d.get("as_of"),
+            disable_auto=bool(d.get("disable_auto", False)),
+        )
         known = set(ColumnRule.__dataclass_fields__)
         for col, spec in (d.get("columns") or {}).items():
             bad = set(spec or {}) - known
@@ -145,14 +170,14 @@ class RuleSet:
         return rs
 
     @classmethod
-    def from_yaml(cls, text: str) -> "RuleSet":
+    def from_yaml(cls, text: str) -> RuleSet:
         data = yaml.safe_load(text)  # safe_load: never constructs arbitrary Python objects
         if data is not None and not isinstance(data, dict):
             raise ValueError("Rule file must be a YAML mapping.")
         return cls.from_dict(data or {})
 
     @classmethod
-    def from_file(cls, path) -> "RuleSet":
+    def from_file(cls, path) -> RuleSet:
         return cls.from_yaml(Path(path).read_text(encoding="utf-8"))
 
     def referenced_datasets(self) -> set[str]:
@@ -194,15 +219,27 @@ def suggest_rules(profile: DatasetProfile, dataset: str = "dataset") -> RuleSet:
         rs.columns[name] = r
     # temporal ordering between paired date columns, e.g. order_date <= ship_date
     dates = [c for c, cp in profile.columns.items() if cp.semantic_type in ("date", "datetime")]
-    pairs = [("start", "end"), ("order", "ship"), ("hire", "termination"), ("birth", "hire"),
-             ("created", "updated"), ("signup", "last_updated"), ("from", "to")]
+    pairs = [
+        ("start", "end"),
+        ("order", "ship"),
+        ("hire", "termination"),
+        ("birth", "hire"),
+        ("created", "updated"),
+        ("signup", "last_updated"),
+        ("from", "to"),
+    ]
     for a_kw, b_kw in pairs:
         for a in dates:
             for b in dates:
                 if a != b and a_kw in a.lower() and b_kw in b.lower():
-                    rs.row_rules.append(RowRule(
-                        name=f"{b}_after_{a}", expression=f"{b} >= {a}", source="auto",
-                        description=f"'{b}' should not be earlier than '{a}' (inferred from column names)."))
+                    rs.row_rules.append(
+                        RowRule(
+                            name=f"{b}_after_{a}",
+                            expression=f"{b} >= {a}",
+                            source="auto",
+                            description=f"'{b}' should not be earlier than '{a}' (inferred from column names).",
+                        )
+                    )
     return rs
 
 
@@ -210,8 +247,12 @@ def merge(auto: RuleSet, user: RuleSet | None) -> RuleSet:
     """User rules override auto rules field-by-field; auto rules fill the gaps."""
     if user is None:
         return auto
-    out = RuleSet(dataset=user.dataset or auto.dataset, primary_key=user.primary_key or auto.primary_key,
-                  as_of=user.as_of, disable_auto=user.disable_auto)
+    out = RuleSet(
+        dataset=user.dataset or auto.dataset,
+        primary_key=user.primary_key or auto.primary_key,
+        as_of=user.as_of,
+        disable_auto=user.disable_auto,
+    )
     # dataset order first, then user-only columns: deterministic across processes (sets are hash-randomised)
     cols = list(auto.columns) + [c for c in user.columns if c not in auto.columns]
     for c in cols:
@@ -233,8 +274,12 @@ def merge(auto: RuleSet, user: RuleSet | None) -> RuleSet:
     user_names = {r.name for r in user.row_rules}
     user_exprs = {r.expression.replace(" ", "") for r in user.row_rules}
     out.row_rules = list(user.row_rules) + [
-        r for r in auto.row_rules
-        if r.name not in user_names and r.expression.replace(" ", "") not in user_exprs and not user.disable_auto]
+        r
+        for r in auto.row_rules
+        if r.name not in user_names
+        and r.expression.replace(" ", "") not in user_exprs
+        and not user.disable_auto
+    ]
     out.accuracy_rules = list(user.accuracy_rules) + list(auto.accuracy_rules)
     out.freshness = list(user.freshness) or list(auto.freshness)
     return out

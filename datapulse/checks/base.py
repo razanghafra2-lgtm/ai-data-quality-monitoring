@@ -6,6 +6,7 @@
              so a cell that fails two validity checks (e.g. bad format *and* out of
              range) is counted once, not twice.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -34,17 +35,17 @@ DETECTION_LABELS = {
 class Issue:
     check: str
     title: str
-    dimension: str                      # completeness/validity/... or "anomaly"/"monitoring"
+    dimension: str  # completeness/validity/... or "anomaly"/"monitoring"
     column: str | None
     affected_count: int
     evaluated_count: int
     detection: str = "automatic"
-    scored: bool = True                 # contributes to the quality score
+    scored: bool = True  # contributes to the quality score
     needs_business_context: bool = False
     description: str = ""
     evidence: dict = field(default_factory=dict)
     criticality: str = "medium"
-    column_level: bool = False          # describes the column as a whole, not specific rows
+    column_level: bool = False  # describes the column as a whole, not specific rows
     row_index: np.ndarray = field(default_factory=lambda: np.array([], dtype=int), repr=False)
     # filled by the severity / recommendation stage
     severity: str = ""
@@ -60,19 +61,33 @@ class Issue:
 
     @property
     def id(self) -> str:
-        return hashlib.md5(f"{self.check}|{self.column}|{self.title}".encode()).hexdigest()[:10]
+        return hashlib.md5(
+            f"{self.check}|{self.column}|{self.title}".encode(), usedforsecurity=False
+        ).hexdigest()[:10]
 
     def to_dict(self, max_rows: int = 200) -> dict:
         return {
-            "id": self.id, "check": self.check, "title": self.title, "dimension": self.dimension,
-            "column": self.column, "affected_count": int(self.affected_count),
-            "evaluated_count": int(self.evaluated_count), "affected_pct": round(self.affected_pct, 3),
-            "detection": self.detection, "scored": self.scored,
-            "needs_business_context": self.needs_business_context, "description": self.description,
-            "evidence": self.evidence, "criticality": self.criticality, "severity": self.severity,
-            "severity_points": self.severity_points, "priority": round(self.priority, 3),
-            "why_it_matters": self.why_it_matters, "recommendation": self.recommendation,
-            "fix_operation": self.fix_operation, "column_level": self.column_level,
+            "id": self.id,
+            "check": self.check,
+            "title": self.title,
+            "dimension": self.dimension,
+            "column": self.column,
+            "affected_count": int(self.affected_count),
+            "evaluated_count": int(self.evaluated_count),
+            "affected_pct": round(self.affected_pct, 3),
+            "detection": self.detection,
+            "scored": self.scored,
+            "needs_business_context": self.needs_business_context,
+            "description": self.description,
+            "evidence": self.evidence,
+            "criticality": self.criticality,
+            "severity": self.severity,
+            "severity_points": self.severity_points,
+            "priority": round(self.priority, 3),
+            "why_it_matters": self.why_it_matters,
+            "recommendation": self.recommendation,
+            "fix_operation": self.fix_operation,
+            "column_level": self.column_level,
             "row_index_sample": [int(i) for i in self.row_index[:max_rows]],
         }
 
@@ -104,7 +119,7 @@ class Ledger:
 
     def failed_cells_by_column(self) -> dict[str, int]:
         out: dict[str, int] = {}
-        for dim, units in self._units.items():
+        for units in self._units.values():
             for u, (e, f) in units.items():
                 if not u.startswith("__"):
                     out[u] = out.get(u, 0) + int((f & e).sum())
@@ -134,7 +149,7 @@ class CheckContext:
     ledger: Ledger
     issues: list[Issue] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
-    exact_dup_extra: np.ndarray | None = None   # rows that are redundant exact copies
+    exact_dup_extra: np.ndarray | None = None  # rows that are redundant exact copies
 
     @property
     def typed(self) -> pd.DataFrame:
