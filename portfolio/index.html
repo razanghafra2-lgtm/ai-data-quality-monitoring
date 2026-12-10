@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Personal portfolio</title>
-<meta name="claude:search" content="A one-page personal portfolio for a full-stack web engineer, in a minimal editorial style. Huge black type on a pale grey ground, a dark grainy hero panel, and a sentence whose words drift into place as you scroll. Sections for selected projects, skills and contact, like an award-site developer portfolio.">
+<title>Razan Bin Ghafrah</title>
+<meta name="claude:search" content="A one-page personal portfolio for an AI and data specialist, in a minimal editorial style. Huge black type on a pale grey ground, a dark grainy hero panel, and a sentence whose words drift into place as you scroll. Sections for experience, selected projects, education, skills and contact, like an award-site developer portfolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -36,10 +36,10 @@ nav .links a:hover,nav .links a:focus-visible{color:var(--ink)}
 .role{display:flex;flex-direction:column;gap:2px;font-size:clamp(18px,1.6vw,22px);color:var(--mute);margin-bottom:28px}
 .count{font-size:clamp(36px,5vw,52px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:0 0 6px}
 .count small{font-size:.42em;font-weight:500;letter-spacing:0;color:var(--mute);margin-inline-start:6px}
-h1{font-size:clamp(64px,13vw,190px);line-height:.88;letter-spacing:-.06em;font-weight:800;margin:22px 0 26px}
+h1{font-size:clamp(56px,10vw,150px);line-height:.88;letter-spacing:-.06em;font-weight:800;margin:22px 0 26px}
 h1 span{display:block;overflow:hidden}
 h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
-h1 span:nth-child(2) i{animation-delay:.12s}
+h1 span:nth-child(2) i{animation-delay:.12s}h1 span:nth-child(3) i{animation-delay:.24s}
 @keyframes up{to{transform:none}}
 .down{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:18px;min-height:44px}
 .down .st{display:inline-block;animation:spin 6s linear infinite}
@@ -74,6 +74,7 @@ h2{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:-.04em;margi
 .row .ar{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:background .3s,color .3s,transform .35s}
 .row:hover h3,.row:focus-visible h3{transform:translateX(12px)}
 .row:hover .ar,.row:focus-visible .ar{background:var(--acc);color:#fff;border-color:var(--acc);transform:rotate(-45deg)}
+.row.st .ar{border:0}.row.st:hover h3{transform:none}#edu h3{font-size:clamp(20px,2.2vw,28px)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tags span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute)}
 
@@ -114,16 +115,16 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:
 </head>
 <body>
 <nav>
-  <b>Lina Alharbi</b>
-  <div class="links"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></div>
-  <span class="note"><span class="dot"></span>Open to work</span>
+  <b>Razan Bin Ghafrah</b>
+  <div class="links"><a href="#about">About</a><a href="#xp">Experience</a><a href="#work">Projects</a><a href="#contact">Contact</a></div>
+  <span class="note"><span class="dot"></span>CAIC™ certified</span>
 </nav>
 
 <header class="band"><div class="wrap hero">
   <div>
-    <div class="role"><span>Full-Stack</span><span>Web</span><span>Engineer</span></div>
-    <p class="count">+8<small>projects shipped</small></p>
-    <h1><span><i>Lina</i></span><span><i>Alharbi</i></span></h1>
+    <div class="role"><span>AI &amp; Data</span><span>Specialist</span><span>Data Governance &amp; Consulting</span></div>
+    <p class="count">+1,700<small>learners trained</small></p>
+    <h1><span><i>Razan</i></span><span><i>Bin</i></span><span><i>Ghafrah</i></span></h1>
     <a class="down" href="#say">Scroll down <span class="st">✦</span></a>
   </div>
   <div class="panel" aria-hidden="true">
@@ -153,64 +154,85 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:
     <div class="stars">✦✦</div>
     <div class="w" data-from="-1">Someone</div>
     <div class="w" data-from="1">who</div>
-    <div class="w c" data-from="-1">enjoys</div>
-    <div class="w r" data-from="1">crazy</div>
-    <div class="w r acc" data-from="-1">ideas.</div>
+    <div class="w c" data-from="-1">makes</div>
+    <div class="w r" data-from="1">data</div>
+    <div class="w r acc" data-from="-1">make sense.</div>
   </div>
 </section>
 
 <section class="band" id="about"><div class="wrap about">
-  <h2>I build fast, careful products from database to pixel.</h2>
+  <h2>I turn messy data into decisions people can trust.</h2>
   <div>
-    <p>I'm a full-stack engineer who likes the whole journey: shaping the data model, writing the API, and polishing the last animation on the button. Most of my work is web apps for startups that need to move quickly without breaking.</p>
-    <p>Lately I've been working on real-time dashboards, Arabic-first interfaces and tools that make messy data trustworthy.</p>
+    <p>I'm an AI &amp; Data Specialist and Certified Artificial Intelligence Consultant (USAII® CAIC™), with a Master's in Data Science from King Saud University, First Class Honors.</p>
+    <p>My work sits where data quality, governance and AI meet: quality protocols, KPI dashboards and machine-learning applications. I also design and deliver hands-on training in AI, machine learning and data science.</p>
     <div class="stats">
-      <div><b>+8</b><span>projects</span></div>
-      <div><b>4 yrs</b><span>building for the web</span></div>
-      <div><b>2</b><span>languages, RTL and LTR</span></div>
+      <div><b>1,700</b><span>learners trained</span></div>
+      <div><b>35%</b><span>less data inconsistency at Riyadh Municipality</span></div>
+      <div><b>60%</b><span>of manual data collection automated</span></div>
     </div>
   </div>
 </div></section>
 
 <div class="marq" aria-label="Skills"><div id="mq"></div></div>
 
+<section class="band" id="xp"><div class="wrap">
+  <h2>Experience</h2>
+  <div class="list" id="xplist"></div>
+</div></section>
+
 <section class="band" id="work"><div class="wrap">
-  <h2>Selected work</h2>
+  <h2>Selected projects</h2>
   <div class="list" id="list"></div>
-  <p class="note">Sample content: replace the name, projects and links with your own.</p>
+</div></section>
+
+<section class="band" id="edu"><div class="wrap about">
+  <h2>Education &amp; certifications</h2>
+  <div class="list" id="edulist" style="margin-top:0"></div>
 </div></section>
 
 <section class="band contact" id="contact"><div class="wrap">
-  <h2>Have a crazy idea?</h2>
-  <a class="big" href="mailto:hello@example.com">hello@example.com</a>
+  <h2>Have data that needs to make sense?</h2>
+  <a class="big" href="mailto:razanghafra1@gmail.com">razanghafra1@gmail.com</a>
   <div class="btns">
     <button class="btn fill" id="copy" type="button">Copy email</button>
-    <a class="btn" href="https://github.com/">GitHub</a>
-    <a class="btn" href="https://x.com/">X</a>
-    <a class="btn" href="https://www.linkedin.com/">LinkedIn</a>
+    <a class="btn" href="https://www.linkedin.com/in/razan-binghafrah">LinkedIn</a>
+    <a class="btn" href="https://github.com/razanghafra2-lgtm">GitHub</a>
   </div>
 </div></section>
 
-<footer class="band"><span>© <span id="yr"></span> Lina Alharbi</span><a href="#top" onclick="scrollTo({top:0});return false">Back to top ↑</a></footer>
+<footer class="band"><span>© <span id="yr"></span> Razan Bin Ghafrah · Riyadh, Saudi Arabia</span><a href="#top" onclick="scrollTo({top:0});return false">Back to top ↑</a></footer>
 
 <script>
 {
 const projects=[
-  {t:"Qafla",d:"Real-time logistics dashboard tracking 2,000 daily deliveries.",tags:["Next.js","PostgreSQL","WebSockets"],y:"2026"},
-  {t:"Daftar",d:"Arabic-first invoicing app for small shops, offline ready.",tags:["React","Node","PWA"],y:"2025"},
-  {t:"Data Pulse",d:"Monitors data pipelines and flags quality issues before they ship.",tags:["Python","FastAPI","Charts"],y:"2025"},
-  {t:"Majlis",d:"Event booking platform with seat maps and payments.",tags:["Vue","Laravel","Stripe"],y:"2024"},
-  {t:"Hikaya",d:"Story-driven landing page with scroll animation.",tags:["GSAP","Three.js"],y:"2024"}
+  {t:"DataPulse",d:"AI-powered data quality platform: scores datasets on six dimensions, explains every issue, suggests safe cleaning and answers questions in Arabic or English.",tags:["Python","Machine Learning","LLMs"],y:"2026",u:"https://github.com/razanghafra2-lgtm/ai-data-quality-monitoring"},
+  {t:"Rihla",d:"Bilingual AI travel companion that builds budget-aware itineraries with maps and timelines. Showcase project, KANZ AI Program.",tags:["React","TypeScript","Node.js","PostgreSQL","OpenAI API"],y:"Hackathon"},
+  {t:"Merge conflict prediction",d:"Deep learning with active learning to predict merge conflicts in software development while cutting labelling effort.",tags:["Deep Learning","Active Learning"],y:"M.Sc."},
+  {t:"Coast & Boat Web System",d:"Web-based system for managing coast and boat services.",tags:["Web"],y:"B.Sc."}
 ];
-const skills=["TypeScript","React","Next.js","Node","PostgreSQL","Python","Tailwind","Docker","Figma"];
+const xp=[
+  {t:"Academy of Learning Co.",d:"Professional AI Trainer & Academic Supervisor for Professional Certifications. Trained nearly 1,700 learners across 11 quarters; predictive models and dashboards raised resource prediction accuracy by 25% and cut report preparation time by 40%.",tags:["AI","ML","Deep Learning","Data Science"],y:"2024 – now"},
+  {t:"Riyadh Municipality",d:"Data Quality & Process Improvement Specialist. Cut data inconsistency by 35% with data quality protocols, automated 60% of manual data collection and built KPI dashboards.",tags:["Data Quality","KPI Dashboards"],y:"2023 – 2024"},
+  {t:"King Abdulaziz University",d:"Summer Trainee, Data Analysis. Cleaned and analysed academic data for student performance reporting.",tags:["Excel","SQL"],y:"2021"}
+];
+const edu=[
+  {t:"M.Sc. Data Science",d:"King Saud University · GPA 4.55/5, First Class Honors",tags:[],y:"2025"},
+  {t:"B.Sc. Information Systems",d:"King Abdulaziz University · GPA 4.83/5, First Class Honors",tags:[],y:"2022"},
+  {t:"CAIC™",d:"Certified Artificial Intelligence Consultant, USAII®",tags:[],y:"2026"},
+  {t:"CDMP",d:"Certified Data Management Professional, DAMA International",tags:[],y:"In progress"}
+];
+const skills=["Python","SQL","Machine Learning","Deep Learning","NLP","Computer Vision","LLMs & RAG","Data Governance","Power BI","React","TypeScript"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById('list').innerHTML=projects.map(p=>`
-  <a class="row" href="#contact">
+const row=p=>{const tag=p.u?'a':'div';return `
+  <${tag} class="row${p.u?'':' st'}"${p.u?` href="${esc(p.u)}"`:''}>
     <h3>${esc(p.t)}</h3>
-    <div><p>${esc(p.d)}</p><div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+    <div><p>${esc(p.d)}</p>${p.tags.length?`<div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>
     <span class="yr">${esc(p.y)}</span>
-    <span class="ar" aria-hidden="true">→</span>
-  </a>`).join('');
+    <span class="ar" aria-hidden="true">${p.u?'→':''}</span>
+  </${tag}>`};
+document.getElementById('list').innerHTML=projects.map(row).join('');
+document.getElementById('xplist').innerHTML=xp.map(row).join('');
+document.getElementById('edulist').innerHTML=edu.map(row).join('');
 const sk=skills.map(s=>`<span>${esc(s)}</span>`).join('');
 document.getElementById('mq').innerHTML=sk+sk;
 document.getElementById('yr').textContent=new Date().getFullYear();
@@ -221,8 +243,8 @@ tick();setInterval(tick,30000);
 
 const copyBtn=document.getElementById('copy');
 copyBtn.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText('hello@example.com');copyBtn.textContent='Copied ✓'}
-  catch(e){copyBtn.textContent='hello@example.com'}
+  try{await navigator.clipboard.writeText('razanghafra1@gmail.com');copyBtn.textContent='Copied ✓'}
+  catch(e){copyBtn.textContent='razanghafra1@gmail.com'}
   setTimeout(()=>copyBtn.textContent='Copy email',2000);
 });
 
